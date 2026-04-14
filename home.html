@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXOVERSE — AI Exoplanet Exploration Platform</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@200;300;400;500;600;700&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --void: #000308;
+      --deep: #010714;
+      --space: #030d20;
+      --panel: rgba(2, 10, 28, 0.92);
+      --panel2: rgba(5, 16, 42, 0.75);
+      --c1: #00cfff;
+      --c2: #7b61ff;
+      --c3: #00ff9d;
+      --c4: #ff6b35;
+      --c5: #ff2d6b;
+      --c6: #ffd60a;
+      --txt: #d4e8ff;
+      --txt2: #6a8cae;
+      --txt3: #2a4060;
+      --b1: rgba(0, 207, 255, 0.14);
+      --b2: rgba(0, 207, 255, 0.35);
+      --b3: rgba(0, 207, 255, 0.6);
+      --glow: rgba(0, 207, 255, 0.07);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--void);
+      color: var(--txt);
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: none
+    }
+
+    /* CURSOR */
+    #cur {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: var(--c1);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform .12s, background .2s;
+      mix-blend-mode: screen;
+      box-shadow: 0 0 12px var(--c1)
+    }
+
+    #cur-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid rgba(0, 207, 255, 0.45);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all .12s
+    }
+
+    body:has(button:hover, .click:hover, select:hover, a:hover) #cur {
+      transform: translate(-50%, -50%) scale(2.2);
+      background: var(--c3)
+    }
+
+    body:has(button:hover, .click:hover, select:hover, a:hover) #cur-ring {
+      width: 52px;
+      height: 52px;
+      border-color: rgba(0, 255, 157, 0.5)
+    }
+
+    #cosmos {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 20, 60, .025) 2px, rgba(0, 20, 60, .025) 4px);
+      pointer-events: none;
+      z-index: 1
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      height: 62px;
+      background: rgba(0, 3, 15, 0.96);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--b1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px
+    }
+
+    nav::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, var(--c1) 40%, var(--c2) 60%, transparent 100%);
+      animation: navglow 5s ease-in-out infinite;
+      opacity: .5
+    }
+
+    @keyframes navglow {
+
+      0%,
+      100% {
+        opacity: .2
+      }
+
+      50% {
+        opacity: .8
+      }
+    }
+
+    .logo {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 7px;
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .logo-orb {
+      width: 30px;
+      height: 30px;
+      position: relative;
+      flex-shrink: 0
+    }
+
+    .lor {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--c1);
+      animation: spin 6s linear infinite
+    }
+
+    .lor2 {
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1px solid rgba(123, 97, 255, .6);
+      animation: spin 4s linear infinite reverse
+    }
+
+    .lcore {
+      position: absolute;
+      inset: 11px;
+      border-radius: 50%;
+      background: var(--c1);
+      box-shadow: 0 0 10px var(--c1)
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 2px
+    }
+
+    .ntab {
+      padding: 7px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--txt2);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all .2s
+    }
+
+    .ntab:hover {
+      color: var(--txt);
+      background: rgba(0, 207, 255, 0.05)
+    }
+
+    .ntab.on {
+      color: var(--c1);
+      border-color: var(--b2);
+      background: rgba(0, 207, 255, 0.08);
+      box-shadow: 0 0 20px rgba(0, 207, 255, 0.08)
+    }
+
+    .ntab.on::after {
+      content: '';
+      display: block;
+      height: 2px;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      margin-top: 3px;
+      margin-bottom: -5px;
+      border-radius: 1px
+    }
+
+    /* PAGE SYSTEM */
+    .page {
+      display: none;
+      padding-top: 62px;
+      min-height: 100vh;
+      position: relative;
+      z-index: 10
+    }
+
+    .page.on {
+      display: block
+    }
+
+    /* SHARED COMPONENTS */
+    .wrap {
+      padding: 32px;
+      max-width: 1400px;
+      margin: 0 auto
+    }
+
+    .pg-head {
+      margin-bottom: 32px
+    }
+
+    .pg-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--txt), var(--c1));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .pg-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--txt3);
+      letter-spacing: 2px;
+      margin-top: 5px
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color .2s
+    }
+
+    .card:hover {
+      border-color: rgba(0, 207, 255, .25)
+    }
+
+    .card-accent {
+      position: relative
+    }
+
+    .card-accent::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--acc, linear-gradient(90deg, var(--c1), var(--c2)));
+      z-index: 1
+    }
+
+    .btn {
+      padding: 11px 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      border: none;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .btn-glow {
+      background: linear-gradient(135deg, var(--c1), var(--c2));
+      color: #000;
+      box-shadow: 0 0 28px rgba(0, 207, 255, .3)
+    }
+
+    .btn-glow:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 48px rgba(0, 207, 255, .5)
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--c1);
+      border: 1px solid var(--b2)
+    }
+
+    .btn-outline:hover {
+      background: var(--glow);
+      box-shadow: 0 0 20px rgba(0, 207, 255, .1)
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, var(--c2), #5b3fd8);
+      color: #fff;
+      box-shadow: 0 0 24px rgba(123, 97, 255, .3)
+    }
+
+    .btn-purple:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(123, 97, 255, .5)
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #00cc7a, var(--c3));
+      color: #000;
+      box-shadow: 0 0 24px rgba(0, 255, 157, .25)
+    }
+
+    .btn-green:hover {
+      transform: translateY(-2px)
+    }
+
+    select,
+    .inp {
+      background: rgba(1, 10, 28, 0.85);
+      border: 1px solid var(--b1);
+      color: var(--txt);
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-family: 'Exo 2', sans-serif;
+      outline: none;
+      transition: border-color .2s;
+      -webkit-appearance: none
+    }
+
+    select:focus,
+    .inp:focus {
+      border-color: var(--b2);
+      box-shadow: 0 0 12px rgba(0, 207, 255, .06)
+    }
+
+    option {
+      background: #010714
+    }
+
+    /* ========== HOME ========== */
+    .hero {
+      min-height: calc(100vh - 62px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .hero-nebula {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden
+    }
+
+    .neb-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: .12
+    }
+
+    .neb-orb.a {
+      width: 600px;
+      height: 600px;
+      right: -150px;
+      top: -100px;
+      background: radial-gradient(circle, #004080, transparent)
+    }
+
+    .neb-orb.b {
+      width: 500px;
+      height: 500px;
+      left: -100px;
+      bottom: -50px;
+      background: radial-gradient(circle, #200060, transparent)
+    }
+
+    .neb-orb.c {
+      width: 400px;
+      height: 400px;
+      left: 40%;
+      top: 20%;
+      background: radial-gradient(circle, #003840, transparent)
+    }
+
+    .hero-planet-wrap {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin-bottom: 48px
+    }
+
+    .hp-main {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: radial-gradient(circle at 32% 28%, #2a6a9a, #0d2a5a 45%, #040f28 75%, #020814);
+      box-shadow: 0 0 80px rgba(0, 100, 200, .35), inset -40px -30px 80px rgba(0, 0, 60, .6);
+      animation: floatY 7s ease-in-out infinite
+    }
+
+    .hp-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 207, 255, .35);
+      box-shadow: 0 0 20px rgba(0, 207, 255, .15);
+      transform: translate(-50%, -50%) rotateX(74deg)
+    }
+
+    .hp-ring.r1 {
+      width: 280px;
+      height: 70px;
+      animation: spin 10s linear infinite
+    }
+
+    .hp-ring.r2 {
+      width: 320px;
+      height: 80px;
+      border-color: rgba(123, 97, 255, .25);
+      animation: spin 15s linear infinite reverse
+    }
+
+    .hp-moon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #8090a0, #3a4050);
+      position: absolute;
+      animation: moonorbit 8s linear infinite
+    }
+
+    @keyframes moonorbit {
+      from {
+        transform: rotate(0deg) translateX(120px) rotate(0deg)
+      }
+
+      to {
+        transform: rotate(360deg) translateX(120px) rotate(-360deg)
+      }
+    }
+
+    @keyframes floatY {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-18px)
+      }
+    }
+
+    .hero-eye {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 5px;
+      color: var(--c1);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp .9s .2s forwards;
+      text-shadow: 0 0 20px var(--c1)
+    }
+
+    .hero-t1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: clamp(44px, 8vw, 100px);
+      line-height: .9;
+      background: linear-gradient(135deg, #fff 0%, #a0d4ff 40%, var(--c1) 75%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      animation: fadeUp .9s .4s forwards;
+      letter-spacing: -2px
+    }
+
+    .hero-t2 {
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 200;
+      font-size: clamp(13px, 2vw, 18px);
+      letter-spacing: 10px;
+      text-transform: uppercase;
+      color: var(--txt2);
+      margin-top: 12px;
+      opacity: 0;
+      animation: fadeUp .9s .6s forwards
+    }
+
+    .hero-p {
+      font-size: 15px;
+      color: var(--txt2);
+      max-width: 560px;
+      line-height: 1.85;
+      margin: 28px auto 0;
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp .9s .8s forwards
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .hstats {
+      display: flex;
+      margin: 40px 0;
+      opacity: 0;
+      animation: fadeUp .9s 1s forwards;
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .hs {
+      padding: 22px 36px;
+      text-align: center;
+      border-right: 1px solid var(--b1);
+      flex: 1
+    }
+
+    .hs:last-child {
+      border-right: none
+    }
+
+    .hs-n {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 30px;
+      color: var(--c1);
+      display: block;
+      text-shadow: 0 0 20px rgba(0, 207, 255, .4)
+    }
+
+    .hs-l {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px
+    }
+
+    .hbtns {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp .9s 1.2s forwards;
+      margin-top: 8px
+    }
+
+    .feat-sec {
+      padding: 64px 40px;
+      max-width: 1200px;
+      margin: 0 auto
+    }
+
+    .fsec-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: var(--txt3);
+      text-align: center;
+      margin-bottom: 44px
+    }
+
+    .fgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1px;
+      background: var(--b1);
+      border: 1px solid var(--b1);
+      border-radius: 14px;
+      overflow: hidden
+    }
+
+    .fcard {
+      background: var(--panel);
+      padding: 34px;
+      transition: background .3s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .fcard:hover {
+      background: rgba(3, 18, 48, .98)
+    }
+
+    .fcard::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 207, 255, .07), transparent 55%);
+      opacity: 0;
+      transition: opacity .3s
+    }
+
+    .fcard:hover::after {
+      opacity: 1
+    }
+
+    .fcard-ico {
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      border: 1px solid var(--b1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+      transition: all .3s;
+      position: relative;
+      z-index: 1
+    }
+
+    .fcard:hover .fcard-ico {
+      border-color: var(--b2);
+      box-shadow: 0 0 20px rgba(0, 207, 255, .1)
+    }
+
+    .fcard-n {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--c1);
+      margin-bottom: 9px;
+      position: relative;
+      z-index: 1
+    }
+
+    .fcard-d {
+      font-size: 13px;
+      color: var(--txt2);
+      line-height: 1.7;
+      font-weight: 300;
+      position: relative;
+      z-index: 1
+    }
+
+    /* ========== DASHBOARD ========== */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      padding: 18px;
+      transition: border-color .2s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .kpi::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--c1), transparent);
+      transform: scaleX(0);
+      transition: transform .4s
+    }
+
+    .kpi:hover {
+      border-color: var(--b2)
+    }
+
+    .kpi:hover::before {
+      transform: scaleX(1)
+    }
+
+    .kpi-l {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 7px
+    }
+
+    .kpi-v {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 24px;
+      color: var(--c1)
+    }
+
+    .kpi-s {
+      font-size: 10px;
+      color: var(--txt3);
+      margin-top: 3px
+    }
+
+    .fbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      margin-bottom: 22px;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 10px
+    }
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 5px
+    }
+
+    .fl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    .pgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 18px
+    }
+
+    .pcard {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 13px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all .3s
+    }
+
+    .pcard:hover {
+      border-color: var(--b2);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .55), 0 0 35px rgba(0, 207, 255, .07)
+    }
+
+    .pcard-top {
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      border-bottom: 1px solid var(--b1)
+    }
+
+    .pp {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative
+    }
+
+    .pp-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 84px;
+      height: 21px;
+      transform: translate(-50%, -50%) rotateX(72deg);
+      border-radius: 50%;
+      border: 1.5px solid rgba(0, 207, 255, .22)
+    }
+
+    .pi {
+      flex: 1;
+      min-width: 0
+    }
+
+    .pn {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--txt);
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .ptag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      padding: 3px 9px;
+      border-radius: 3px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: inline-block
+    }
+
+    .te {
+      background: rgba(0, 255, 157, .1);
+      color: var(--c3);
+      border: 1px solid rgba(0, 255, 157, .3)
+    }
+
+    .ts {
+      background: rgba(0, 207, 255, .1);
+      color: var(--c1);
+      border: 1px solid rgba(0, 207, 255, .3)
+    }
+
+    .tg {
+      background: rgba(255, 107, 53, .1);
+      color: var(--c4);
+      border: 1px solid rgba(255, 107, 53, .3)
+    }
+
+    .tn {
+      background: rgba(123, 97, 255, .1);
+      color: var(--c2);
+      border: 1px solid rgba(123, 97, 255, .3)
+    }
+
+    .tr {
+      background: rgba(255, 45, 107, .1);
+      color: var(--c5);
+      border: 1px solid rgba(255, 45, 107, .3)
+    }
+
+    .pstats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px 0
+    }
+
+    .pst {
+      padding: 11px 20px
+    }
+
+    .pst-l {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: 1.5px
+    }
+
+    .pst-v {
+      font-size: 13px;
+      color: var(--txt);
+      font-weight: 500;
+      margin-top: 3px
+    }
+
+    .pcard-ft {
+      padding: 13px 20px;
+      border-top: 1px solid var(--b1)
+    }
+
+    .hb-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--txt3);
+      margin-bottom: 7px
+    }
+
+    .htrk {
+      height: 3px;
+      background: rgba(255, 255, 255, .05);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    .hfil {
+      height: 100%;
+      border-radius: 2px
+    }
+
+    /* ========== DETAIL ========== */
+    .dback {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border: 1px solid var(--b1);
+      border-radius: 6px;
+      color: var(--txt2);
+      cursor: pointer;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: transparent;
+      transition: all .2s;
+      margin: 24px 32px 0
+    }
+
+    .dback:hover {
+      color: var(--c1);
+      border-color: var(--b2);
+      background: var(--glow)
+    }
+
+    .dhero {
+      padding: 44px 40px;
+      display: flex;
+      gap: 56px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--b1);
+      background: linear-gradient(180deg, rgba(0, 207, 255, .025) 0%, transparent)
+    }
+
+    .dscene {
+      flex-shrink: 0;
+      width: 240px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative
+    }
+
+    .dp {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      animation: floatY 7s ease-in-out infinite;
+      position: relative;
+      z-index: 2
+    }
+
+    .dp-glow {
+      position: absolute;
+      inset: -24px;
+      border-radius: 50%;
+      z-index: 1;
+      animation: floatY 7s ease-in-out infinite
+    }
+
+    .dp-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotateX(74deg);
+      border-radius: 50%;
+      border: 1px solid rgba(0, 207, 255, .28);
+      animation: spin 9s linear infinite
+    }
+
+    .dinfo {
+      flex: 1;
+      min-width: 280px
+    }
+
+    .dname {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 46px;
+      letter-spacing: 1px;
+      line-height: 1;
+      margin-bottom: 6px
+    }
+
+    .dstar {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--txt2);
+      letter-spacing: 2px;
+      margin-bottom: 18px
+    }
+
+    .dgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+      gap: 12px;
+      margin-top: 22px
+    }
+
+    .dstat {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 9px;
+      padding: 15px;
+      transition: border-color .2s
+    }
+
+    .dstat:hover {
+      border-color: var(--b2)
+    }
+
+    .dstat-l {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 7px
+    }
+
+    .dstat-v {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--c1)
+    }
+
+    .dstat-u {
+      font-size: 11px;
+      color: var(--txt2)
+    }
+
+    .dscore-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 26px;
+      flex-wrap: wrap
+    }
+
+    .dscore-big {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 50px;
+      line-height: 1
+    }
+
+    .dscore-badge {
+      padding: 9px 22px;
+      border-radius: 4px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    .bh {
+      background: rgba(0, 255, 157, .12);
+      color: var(--c3);
+      border: 1px solid rgba(0, 255, 157, .3)
+    }
+
+    .bm {
+      background: rgba(255, 214, 10, .12);
+      color: var(--c6);
+      border: 1px solid rgba(255, 214, 10, .3)
+    }
+
+    .bi {
+      background: rgba(255, 45, 107, .12);
+      color: var(--c5);
+      border: 1px solid rgba(255, 45, 107, .3)
+    }
+
+    .dsec {
+      padding: 0 40px 36px
+    }
+
+    .sec-h {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--c1);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-top: 30px
+    }
+
+    .sec-h::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--b1), transparent)
+    }
+
+    .orb-wrap {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 12px;
+      overflow: hidden;
+      height: 300px
+    }
+
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 11px
+    }
+
+    .brow {
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .blb {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--txt2);
+      width: 150px;
+      flex-shrink: 0;
+      text-align: right
+    }
+
+    .btrk {
+      flex: 1;
+      height: 5px;
+      background: rgba(255, 255, 255, .05);
+      border-radius: 3px;
+      overflow: hidden
+    }
+
+    .bfil {
+      height: 100%;
+      border-radius: 3px
+    }
+
+    .bvl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--txt3);
+      width: 68px
+    }
+
+    /* ========== COMPARE LAB ========== */
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      align-items: start
+    }
+
+    @media(max-width:800px) {
+      .cmp-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .cmp-sel {
+      padding: 28px;
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 14px
+    }
+
+    .cmp-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--txt2);
+      margin-bottom: 18px
+    }
+
+    .cmp-planet-visual {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 20px auto;
+      display: block;
+      animation: floatY 5s ease-in-out infinite
+    }
+
+    .cmp-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--txt);
+      text-align: center;
+      margin-bottom: 4px
+    }
+
+    .cmp-tag {
+      text-align: center;
+      margin-bottom: 20px
+    }
+
+    .cmp-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .cmp-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(0, 207, 255, .03);
+      border: 1px solid var(--b1);
+      border-radius: 8px;
+      transition: background .2s
+    }
+
+    .cmp-stat-row.win {
+      background: rgba(0, 255, 157, .06);
+      border-color: rgba(0, 255, 157, .2)
+    }
+
+    .cmp-stat-row.lose {
+      background: rgba(255, 45, 107, .04);
+      border-color: rgba(255, 45, 107, .12)
+    }
+
+    .cmp-sl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--txt3);
+      text-transform: uppercase;
+      letter-spacing: 1px
+    }
+
+    .cmp-sv {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--txt)
+    }
+
+    .cmp-mid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 28px;
+      gap: 16px
+    }
+
+    .vs-badge {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--txt3);
+      letter-spacing: 2px;
+      text-shadow: 0 0 30px rgba(0, 207, 255, .2)
+    }
+
+    .cmp-score-wrap {
+      text-align: center;
+      padding: 16px 24px;
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 12px;
+      min-width: 140px
+    }
+
+    .cmp-score-lbl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 6px
+    }
+
+    .cmp-score-val {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 36px
+    }
+
+    .cmp-score-sub {
+      font-size: 11px;
+      color: var(--txt2);
+      margin-top: 2px
+    }
+
+    /* ========== CHATBOT ========== */
+    .bot-wrap {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px
+    }
+
+    @media(max-width:900px) {
+      .bot-wrap {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .chat-panel {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative
+    }
+
+    .chat-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--c2), var(--c1))
+    }
+
+    .chat-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--b1);
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .bot-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--c2), var(--c1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(0, 207, 255, .25)
+    }
+
+    .bot-info .bot-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    .bot-info .bot-status {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--c3);
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c3);
+      animation: pulse-dot 2s ease-in-out infinite
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 255, 157, .5)
+      }
+
+      50% {
+        box-shadow: 0 0 0 5px rgba(0, 255, 157, 0)
+      }
+    }
+
+    .chat-msgs {
+      height: 400px;
+      overflow-y: auto;
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--b1) transparent
+    }
+
+    .chat-msgs::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .chat-msgs::-webkit-scrollbar-thumb {
+      background: var(--b1);
+      border-radius: 2px
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      font-weight: 300;
+      border-radius: 12px
+    }
+
+    .msg-u {
+      align-self: flex-end;
+      background: rgba(0, 207, 255, .1);
+      border: 1px solid rgba(0, 207, 255, .2);
+      border-radius: 12px 12px 3px 12px;
+      color: var(--txt)
+    }
+
+    .msg-b {
+      align-self: flex-start;
+      background: rgba(123, 97, 255, .08);
+      border: 1px solid rgba(123, 97, 255, .2);
+      border-radius: 12px 12px 12px 3px;
+      color: var(--txt)
+    }
+
+    .typing {
+      display: flex;
+      gap: 5px;
+      padding: 4px 0
+    }
+
+    .td {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c2);
+      animation: tbounce 1.2s ease-in-out infinite
+    }
+
+    .td:nth-child(2) {
+      animation-delay: .2s
+    }
+
+    .td:nth-child(3) {
+      animation-delay: .4s
+    }
+
+    @keyframes tbounce {
+
+      0%,
+      100% {
+        transform: translateY(0);
+        opacity: .3
+      }
+
+      50% {
+        transform: translateY(-7px);
+        opacity: 1
+      }
+    }
+
+    .chat-in-row {
+      display: flex;
+      gap: 10px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--b1)
+    }
+
+    .chat-inp {
+      flex: 1;
+      background: rgba(0, 8, 22, .9);
+      border: 1px solid var(--b1);
+      border-radius: 8px;
+      padding: 11px 16px;
+      color: var(--txt);
+      font-size: 13px;
+      font-family: 'Exo 2', sans-serif;
+      outline: none;
+      transition: border-color .2s
+    }
+
+    .chat-inp:focus {
+      border-color: var(--b2)
+    }
+
+    .chat-send {
+      background: linear-gradient(135deg, var(--c2), var(--c1));
+      border: none;
+      border-radius: 8px;
+      padding: 11px 18px;
+      cursor: pointer;
+      color: #000;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 2px;
+      transition: all .2s
+    }
+
+    .chat-send:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 20px rgba(0, 207, 255, .3)
+    }
+
+    .chips {
+      padding: 0 20px 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .chip {
+      padding: 5px 13px;
+      border: 1px solid var(--b1);
+      border-radius: 20px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--txt2);
+      cursor: pointer;
+      transition: all .2s;
+      letter-spacing: .5px
+    }
+
+    .chip:hover {
+      border-color: var(--b2);
+      color: var(--c1);
+      background: var(--glow)
+    }
+
+    .topics-panel {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative
+    }
+
+    .topics-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--c3), var(--c1))
+    }
+
+    .tp-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--b1);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--txt2)
+    }
+
+    .topic-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 500px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--b1) transparent
+    }
+
+    .topic-item {
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(0, 207, 255, .06);
+      cursor: pointer;
+      transition: all .2s;
+      font-size: 12px;
+      color: var(--txt2);
+      font-weight: 300
+    }
+
+    .topic-item:hover {
+      background: rgba(0, 207, 255, .04);
+      color: var(--c1);
+      padding-left: 26px
+    }
+
+    .topic-item strong {
+      color: var(--txt);
+      font-weight: 500
+    }
+
+    /* ========== TIMELINE ========== */
+    .tl-wrap {
+      padding: 32px;
+      max-width: 900px;
+      margin: 0 auto
+    }
+
+    .tl-track {
+      position: relative;
+      padding-left: 48px
+    }
+
+    .tl-track::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--c1), var(--c2), var(--c1));
+      opacity: .3
+    }
+
+    .tl-item {
+      position: relative;
+      margin-bottom: 32px;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: all .5s
+    }
+
+    .tl-item.vis {
+      opacity: 1;
+      transform: translateX(0)
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -38px;
+      top: 18px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--c1);
+      background: var(--void);
+      box-shadow: 0 0 16px rgba(0, 207, 255, .4);
+      z-index: 1
+    }
+
+    .tl-dot::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--c1)
+    }
+
+    .tl-card {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 12px;
+      padding: 22px 24px;
+      transition: all .3s
+    }
+
+    .tl-card:hover {
+      border-color: var(--b2);
+      transform: translateX(6px)
+    }
+
+    .tl-year {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--c1);
+      letter-spacing: 3px;
+      margin-bottom: 8px
+    }
+
+    .tl-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--txt);
+      margin-bottom: 6px;
+      letter-spacing: 1px
+    }
+
+    .tl-fact {
+      font-size: 13px;
+      color: var(--txt2);
+      line-height: 1.7;
+      font-weight: 300
+    }
+
+    .tl-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap
+    }
+
+    .tl-tag {
+      padding: 3px 10px;
+      border-radius: 3px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-transform: uppercase
+    }
+
+    /* ========== QUIZ ========== */
+    .quiz-wrap {
+      padding: 32px;
+      max-width: 720px;
+      margin: 0 auto
+    }
+
+    .quiz-prog {
+      background: rgba(255, 255, 255, .05);
+      border-radius: 4px;
+      height: 4px;
+      margin-bottom: 32px;
+      overflow: hidden
+    }
+
+    .quiz-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      border-radius: 4px;
+      transition: width .5s ease
+    }
+
+    .quiz-q {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--txt);
+      line-height: 1.4;
+      margin-bottom: 28px;
+      min-height: 80px
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px
+    }
+
+    .quiz-opt {
+      padding: 16px 20px;
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--txt2);
+      transition: all .2s;
+      background: var(--panel);
+      text-align: left;
+      font-family: 'Exo 2', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 14px
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: var(--b2);
+      color: var(--txt);
+      background: rgba(0, 207, 255, .05)
+    }
+
+    .quiz-opt.correct {
+      border-color: rgba(0, 255, 157, .5);
+      background: rgba(0, 255, 157, .08);
+      color: var(--c3)
+    }
+
+    .quiz-opt.wrong {
+      border-color: rgba(255, 45, 107, .4);
+      background: rgba(255, 45, 107, .07);
+      color: var(--c5)
+    }
+
+    .quiz-opt:disabled {
+      cursor: not-allowed
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--b2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      flex-shrink: 0;
+      color: var(--txt2)
+    }
+
+    .quiz-opt.correct .opt-letter {
+      background: rgba(0, 255, 157, .2);
+      border-color: var(--c3);
+      color: var(--c3)
+    }
+
+    .quiz-opt.wrong .opt-letter {
+      background: rgba(255, 45, 107, .2);
+      border-color: var(--c5);
+      color: var(--c5)
+    }
+
+    .quiz-explain {
+      padding: 16px 20px;
+      background: rgba(123, 97, 255, .07);
+      border: 1px solid rgba(123, 97, 255, .2);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--txt2);
+      line-height: 1.7;
+      display: none;
+      font-weight: 300
+    }
+
+    .quiz-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px
+    }
+
+    .quiz-score-disp {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--txt3);
+      letter-spacing: 2px
+    }
+
+    .quiz-result {
+      text-align: center;
+      padding: 40px;
+      display: none
+    }
+
+    .qr-num {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 72px;
+      color: var(--c1);
+      line-height: 1;
+      text-shadow: 0 0 40px rgba(0, 207, 255, .4)
+    }
+
+    .qr-sub {
+      font-size: 16px;
+      color: var(--txt2);
+      margin-top: 8px;
+      margin-bottom: 28px;
+      font-weight: 300
+    }
+
+    /* ========== STAR SYSTEM ========== */
+    .ss-wrap {
+      padding: 32px;
+      max-width: 1200px;
+      margin: 0 auto
+    }
+
+    .ss-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 10px
+    }
+
+    .ss-canvas-wrap {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative
+    }
+
+    .ss-canvas-wrap canvas {
+      display: block;
+      width: 100%
+    }
+
+    .ss-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 16px 24px;
+      border-top: 1px solid var(--b1)
+    }
+
+    .ss-leg {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--txt2);
+      letter-spacing: 1px
+    }
+
+    .ss-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%
+    }
+
+    .ss-info {
+      padding: 20px 24px;
+      border-top: 1px solid var(--b1);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px
+    }
+
+    .ss-stat {
+      background: rgba(0, 207, 255, .04);
+      border: 1px solid var(--b1);
+      border-radius: 8px;
+      padding: 12px
+    }
+
+    .ss-stat-l {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 5px
+    }
+
+    .ss-stat-v {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--c1)
+    }
+
+    /* AI INSIGHTS (no-key version) */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px
+    }
+
+    @media(max-width:900px) {
+      .ai-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .ai-full {
+      grid-column: 1/-1
+    }
+
+    .ai-card {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 14px;
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .2s
+    }
+
+    .ai-card:hover {
+      border-color: rgba(0, 207, 255, .22)
+    }
+
+    .ai-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--acc, linear-gradient(90deg, var(--c1), var(--c2)))
+    }
+
+    .ac-t {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--txt);
+      margin-bottom: 4px
+    }
+
+    .ac-s {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--txt3);
+      letter-spacing: 1.5px;
+      margin-bottom: 20px
+    }
+
+    .ano-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .ano-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      background: rgba(255, 45, 107, .04);
+      border: 1px solid rgba(255, 45, 107, .15);
+      border-radius: 10px;
+      transition: all .2s
+    }
+
+    .ano-item:hover {
+      border-color: rgba(255, 45, 107, .3)
+    }
+
+    .ano-n {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--txt);
+      font-family: 'Rajdhani', sans-serif;
+      letter-spacing: 1px
+    }
+
+    .ano-w {
+      font-size: 11px;
+      color: var(--txt2);
+      margin-top: 2px;
+      font-weight: 300
+    }
+
+    .ano-sc {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--c5);
+      margin-left: auto
+    }
+
+    .sim-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px
+    }
+
+    .sim-item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 11px 13px;
+      background: var(--panel2);
+      border: 1px solid var(--b1);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .sim-item:hover {
+      border-color: var(--b2);
+      transform: translateX(4px)
+    }
+
+    .sim-pl {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .sim-n {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--txt);
+      font-family: 'Rajdhani', sans-serif;
+      letter-spacing: .5px
+    }
+
+    .sim-t {
+      font-size: 11px;
+      color: var(--txt2);
+      margin-top: 2px
+    }
+
+    .sim-sc {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      color: var(--c3);
+      font-weight: 600
+    }
+
+    /* CREATE */
+    .cr-wrap {
+      padding: 36px;
+      max-width: 1000px;
+      margin: 0 auto
+    }
+
+    .cr-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px
+    }
+
+    @media(max-width:700px) {
+      .cr-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .cr-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px
+    }
+
+    .fg2 {
+      display: flex;
+      flex-direction: column;
+      gap: 7px
+    }
+
+    .fl2 {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--txt2);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between
+    }
+
+    .fv {
+      color: var(--c1);
+      font-size: 12px
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 20px;
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: pointer
+    }
+
+    input[type=range]::-webkit-slider-track {
+      height: 3px;
+      background: linear-gradient(90deg, var(--c1) var(--pct, 50%), rgba(255, 255, 255, .07) var(--pct, 50%));
+      border-radius: 2px
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--c1);
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--c1)
+    }
+
+    .cr-prev {
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 16px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      position: sticky;
+      top: 80px
+    }
+
+    .prev-scene {
+      width: 160px;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative
+    }
+
+    .prev-glow {
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      z-index: 1;
+      pointer-events: none
+    }
+
+    .prev-cv {
+      border-radius: 50%;
+      z-index: 2;
+      position: relative;
+      animation: floatY 5s ease-in-out infinite
+    }
+
+    .ring-sc {
+      position: relative;
+      width: 130px;
+      height: 130px
+    }
+
+    .ring-sc svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg)
+    }
+
+    .ring-val {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1;
+      text-align: center
+    }
+
+    .ring-lbl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: -2px
+    }
+
+    .p-cls {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--txt)
+    }
+
+    .p-tlbl {
+      font-size: 12px;
+      color: var(--txt2)
+    }
+
+    .sbadge {
+      padding: 8px 22px;
+      border-radius: 4px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    .pb-rows {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .pb-row {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .pb-lbl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--txt3);
+      width: 80px;
+      text-align: right;
+      letter-spacing: 1px;
+      text-transform: uppercase
+    }
+
+    .ai-insight-box {
+      background: rgba(0, 207, 255, .04);
+      border: 1px solid rgba(0, 207, 255, .15);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--txt2);
+      font-weight: 300;
+      margin-top: 4px
+    }
+
+    .ins-section {
+      margin-bottom: 10px
+    }
+
+    .ins-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--c1);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 4px
+    }
+
+    @media(max-width:600px) {
+      .hstats {
+        flex-direction: column
+      }
+
+      .hs {
+        border-right: none;
+        border-bottom: 1px solid var(--b1)
+      }
+
+      .hs:last-child {
+        border-bottom: none
+      }
+
+      .nav-tabs .ntab span.full {
+        display: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="cur"></div>
+  <div id="cur-ring"></div>
+  <canvas id="cosmos"></canvas>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">
+      <div class="logo-orb">
+        <div class="lor"></div>
+        <div class="lor2"></div>
+        <div class="lcore"></div>
+      </div>
+      EXOVERSE
+    </div>
+    <div class="nav-tabs">
+      <button class="ntab on" onclick="go('home')">Home</button>
+      <button class="ntab" onclick="go('dash')">Database</button>
+      <button class="ntab" onclick="go('compare')">Compare</button>
+      <button class="ntab" onclick="go('create')">Builder</button>
+      <button class="ntab" onclick="go('bot')">ExoBot</button>
+      <button class="ntab" onclick="go('timeline')">Timeline</button>
+      <button class="ntab" onclick="go('quiz')">Quiz</button>
+      <button class="ntab" onclick="go('system')">Star Map</button>
+    </div>
+  </nav>
+
+  <!-- ===== HOME ===== -->
+  <div class="page on" id="page-home">
+    <div class="hero">
+      <div class="hero-nebula">
+        <div class="neb-orb a"></div>
+        <div class="neb-orb b"></div>
+        <div class="neb-orb c"></div>
+      </div>
+      <div class="hero-planet-wrap">
+        <div class="hp-ring r1"></div>
+        <div class="hp-ring r2"></div>
+        <div class="hp-main"></div>
+        <div class="hp-moon"></div>
+      </div>
+      <div class="hero-eye">// DEEP SPACE INTELLIGENCE · NASA DATA · ZERO DEPENDENCIES //</div>
+      <h1 class="hero-t1">EXOVERSE</h1>
+      <div class="hero-t2">AI-Powered Exoplanet Exploration Platform</div>
+      <p class="hero-p">Explore 5,600+ worlds beyond our solar system. Classify planets, compare candidates, test your
+        cosmic knowledge, and simulate entire star systems — all powered by intelligent algorithms, no external APIs
+        needed.</p>
+      <div class="hstats">
+        <div class="hs"><span class="hs-n">5,653</span>
+          <div class="hs-l">Confirmed Worlds</div>
+        </div>
+        <div class="hs"><span class="hs-n">72</span>
+          <div class="hs-l">Habitable Candidates</div>
+        </div>
+        <div class="hs"><span class="hs-n">4,171</span>
+          <div class="hs-l">Host Stars</div>
+        </div>
+        <div class="hs"><span class="hs-n">8</span>
+          <div class="hs-l">AI-Powered Tools</div>
+        </div>
+      </div>
+      <div class="hbtns">
+        <button class="btn btn-glow" onclick="go('dash')">◉ EXPLORE DATABASE</button>
+        <button class="btn btn-purple" onclick="go('bot')">✦ EXOBOT AI</button>
+        <button class="btn btn-green" onclick="go('quiz')">⬡ TAKE THE QUIZ</button>
+        <button class="btn btn-outline" onclick="go('system')">◎ STAR SIMULATOR</button>
+      </div>
+    </div>
+    <div class="feat-sec">
+      <div class="fsec-label">// PLATFORM FEATURES — FULLY SELF-CONTAINED //</div>
+      <div class="fgrid" id="feat-grid">
+        <div class="fcard click">
+          <div class="fcard-ico">🔭</div>
+          <div class="fcard-n">Planet Database</div>
+          <div class="fcard-d">Browse 24 real NASA exoplanets with full orbital and physical parameters, habitability
+            scoring, and animated orbit simulations.</div>
+        </div>
+        <div class="fcard click">
+          <div class="fcard-ico">⚖️</div>
+          <div class="fcard-n">Compare Lab</div>
+          <div class="fcard-d">Side-by-side comparison of any two planets across all parameters — mass, radius,
+            temperature, habitability — with win/lose highlights.</div>
+        </div>
+        <div class="fcard click">
+          <div class="fcard-ico">🌍</div>
+          <div class="fcard-n">Planet Builder</div>
+          <div class="fcard-d">Design a custom world with 7 sliders. AI scoring engine instantly calculates
+            habitability, classifies planet type and generates a scientific profile.</div>
+        </div>
+        <div class="fcard click">
+          <div class="fcard-ico">🤖</div>
+          <div class="fcard-n">ExoBot AI</div>
+          <div class="fcard-d">Smart knowledge-based chatbot with 80+ topics. Answers questions about exoplanets, stars,
+            astrobiology, and detection methods instantly — no internet needed.</div>
+        </div>
+        <div class="fcard click">
+          <div class="fcard-ico">📅</div>
+          <div class="fcard-n">Discovery Timeline</div>
+          <div class="fcard-d">Animated chronological journey through 30 years of exoplanet discoveries — from 51 Peg b
+            to TRAPPIST-1 and beyond.</div>
+        </div>
+        <div class="fcard click">
+          <div class="fcard-ico">🧠</div>
+          <div class="fcard-n">Cosmic Quiz</div>
+          <div class="fcard-d">20 scientifically accurate questions about exoplanets with instant explanations. Track
+            your score and compete against the stars.</div>
+        </div>
+        <div class="fcard click">
+          <div class="fcard-ico">🌟</div>
+          <div class="fcard-n">Star System Sim</div>
+          <div class="fcard-d">Animated multi-planet orbital simulator. Watch up to 6 planets orbit their host star in
+            real-time with customizable speeds and sizes.</div>
+        </div>
+        <div class="fcard click">
+          <div class="fcard-ico">📊</div>
+          <div class="fcard-n">AI Insights</div>
+          <div class="fcard-d">K-means clustering, anomaly detection, cosine similarity engine, and planet type
+            distribution — all computed in pure JavaScript.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DATABASE ===== -->
+  <div class="page" id="page-dash">
+    <div class="wrap">
+      <div class="pg-head">
+        <div class="pg-title">EXOPLANET DATABASE</div>
+        <div class="pg-sub">> BROWSING NASA CONFIRMED ARCHIVE · REAL SCIENTIFIC DATA</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-l">Total Confirmed</div>
+          <div class="kpi-v">5,653</div>
+          <div class="kpi-s">NASA 2024</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">Showing</div>
+          <div class="kpi-v" id="kshow">24</div>
+          <div class="kpi-s">Filtered</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">Habitable Zone</div>
+          <div class="kpi-v">72</div>
+          <div class="kpi-s">Candidates</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">Avg Distance</div>
+          <div class="kpi-v">1,240</div>
+          <div class="kpi-s">Light years</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">Nearest</div>
+          <div class="kpi-v">4.2 ly</div>
+          <div class="kpi-s">Proxima Cen b</div>
+        </div>
+      </div>
+      <div class="fbar">
+        <div class="fg">
+          <div class="fl">Type</div><select id="ft" onchange="doFilter()">
+            <option value="">All</option>
+            <option>Earth-like</option>
+            <option>Super-Earth</option>
+            <option>Gas Giant</option>
+            <option>Neptune-like</option>
+            <option>Rocky</option>
+          </select>
+        </div>
+        <div class="fg">
+          <div class="fl">Habitability</div><select id="fh" onchange="doFilter()">
+            <option value="">All</option>
+            <option value="hi">High &gt;60%</option>
+            <option value="md">Mid 30–60%</option>
+            <option value="lo">Low &lt;30%</option>
+          </select>
+        </div>
+        <div class="fg">
+          <div class="fl">Sort</div><select id="fs" onchange="doFilter()">
+            <option value="n">Name</option>
+            <option value="h">Habitability ↓</option>
+            <option value="d">Distance ↑</option>
+            <option value="m">Mass ↑</option>
+          </select>
+        </div>
+        <div class="fg" style="margin-left:auto">
+          <div class="fl">Search</div><input class="inp" id="fq" placeholder="Search..." oninput="doFilter()"
+            style="width:170px">
+        </div>
+      </div>
+      <div class="pgrid" id="pgrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== DETAIL ===== -->
+  <div class="page" id="page-detail">
+    <button class="dback" onclick="go('dash')">← BACK TO DATABASE</button>
+    <div id="dmount"></div>
+  </div>
+
+  <!-- ===== COMPARE ===== -->
+  <div class="page" id="page-compare">
+    <div class="wrap">
+      <div class="pg-head">
+        <div class="pg-title">COMPARE LAB</div>
+        <div class="pg-sub">> SIDE-BY-SIDE PLANETARY ANALYSIS</div>
+      </div>
+      <div style="display:flex;gap:16px;margin-bottom:28px;flex-wrap:wrap">
+        <div class="fg">
+          <div class="fl">Planet A</div><select id="cpa" onchange="buildCompare()" style="min-width:200px"></select>
+        </div>
+        <div class="fg">
+          <div class="fl">Planet B</div><select id="cpb" onchange="buildCompare()" style="min-width:200px"></select>
+        </div>
+      </div>
+      <div id="cmp-mount"></div>
+    </div>
+  </div>
+
+  <!-- ===== CREATE ===== -->
+  <div class="page" id="page-create">
+    <div class="cr-wrap">
+      <div class="pg-head">
+        <div class="pg-title">PLANET BUILDER</div>
+        <div class="pg-sub">> DESIGN A WORLD · AI SCORING ENGINE</div>
+      </div>
+      <div class="cr-grid">
+        <div class="cr-form">
+          <div class="fg2"><label class="fl2">MASS <span class="fv" id="vm">1.0</span> M⊕</label><input type="range"
+              min=".1" max="10" step=".1" value="1" id="sm" oninput="sv(this,'vm',1);rp()"></div>
+          <div class="fg2"><label class="fl2">RADIUS <span class="fv" id="vr">1.0</span> R⊕</label><input type="range"
+              min=".5" max="5" step=".1" value="1" id="sr" oninput="sv(this,'vr',1);rp()"></div>
+          <div class="fg2"><label class="fl2">TEMPERATURE <span class="fv" id="vt">288</span> K</label><input
+              type="range" min="100" max="900" step="1" value="288" id="st" oninput="sv(this,'vt',0);rp()"></div>
+          <div class="fg2"><label class="fl2">ORBITAL PERIOD <span class="fv" id="vp">365</span> days</label><input
+              type="range" min="1" max="1000" step="1" value="365" id="sp" oninput="sv(this,'vp',0);rp()"></div>
+          <div class="fg2"><label class="fl2">STAR TYPE</label><select id="sstar" onchange="rp()" style="width:100%">
+              <option value="G">G-type — Sun-like</option>
+              <option value="K">K-type — Orange Dwarf</option>
+              <option value="M">M-type — Red Dwarf</option>
+              <option value="F">F-type — Yellow-White</option>
+            </select></div>
+          <div class="fg2"><label class="fl2">SEMI-MAJOR AXIS <span class="fv" id="va">1.0</span> AU</label><input
+              type="range" min=".1" max="5" step=".1" value="1" id="sa" oninput="sv(this,'va',1);rp()"></div>
+          <div class="fg2"><label class="fl2">ECCENTRICITY <span class="fv" id="ve">0.02</span></label><input
+              type="range" min="0" max=".9" step=".01" value=".02" id="se" oninput="sv(this,'ve',2);rp()"></div>
+          <div id="ai-create-box" class="ai-insight-box"></div>
+        </div>
+        <div class="cr-prev">
+          <div class="prev-scene">
+            <div class="prev-glow" id="pglow"></div>
+            <canvas id="pcv" width="140" height="140" class="prev-cv"></canvas>
+          </div>
+          <div style="text-align:center">
+            <div class="p-cls" id="pcls">Earth-like</div>
+            <div class="p-tlbl" id="ptlbl">Temperate · 288 K</div>
+          </div>
+          <div class="ring-sc">
+            <svg viewBox="0 0 130 130">
+              <circle cx="65" cy="65" r="56" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="10" />
+              <circle cx="65" cy="65" r="56" fill="none" stroke="#00ff9d" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="351.9" stroke-dashoffset="88" id="sarc" style="transition:all .6s" />
+            </svg>
+            <div class="ring-val" id="snum" style="color:#00ff9d">75%</div>
+          </div>
+          <div class="ring-lbl">HABITABILITY SCORE</div>
+          <div class="sbadge bh" id="sbadge">POTENTIALLY HABITABLE</div>
+          <div class="pb-rows">
+            <div class="pb-row"><span class="pb-lbl">Temp Zone</span>
+              <div class="btrk" style="flex:1">
+                <div class="bfil" id="pbt" style="background:linear-gradient(90deg,var(--c1),var(--c2));width:80%">
+                </div>
+              </div>
+            </div>
+            <div class="pb-row"><span class="pb-lbl">Mass Zone</span>
+              <div class="btrk" style="flex:1">
+                <div class="bfil" id="pbm" style="background:linear-gradient(90deg,var(--c2),var(--c3));width:90%">
+                </div>
+              </div>
+            </div>
+            <div class="pb-row"><span class="pb-lbl">Orbit Stable</span>
+              <div class="btrk" style="flex:1">
+                <div class="bfil" id="pbo" style="background:linear-gradient(90deg,var(--c3),var(--c1));width:70%">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXOBOT ===== -->
+  <div class="page" id="page-bot">
+    <div class="bot-wrap">
+      <div class="chat-panel">
+        <div class="chat-head">
+          <div class="bot-avatar">🤖</div>
+          <div class="bot-info">
+            <div class="bot-name">ExoBot — Exoplanet AI</div>
+            <div class="bot-status"><span class="status-dot"></span>ONLINE · KNOWLEDGE BASE LOADED</div>
+          </div>
+        </div>
+        <div class="chat-msgs" id="chat-log">
+          <div class="msg msg-b">Hello! I'm ExoBot, your expert guide to the cosmos. I have comprehensive knowledge of
+            exoplanet science, stellar astrophysics, planetary habitability, and NASA's exoplanet archive. Ask me about
+            specific planets in our database, detection methods, the habitable zone, astrobiology — or anything else
+            about the universe beyond our solar system. What would you like to explore?</div>
+        </div>
+        <div class="chips">
+          <span class="chip" onclick="qc('What makes a planet habitable?')">Habitability</span>
+          <span class="chip" onclick="qc('Tell me about TRAPPIST-1e')">TRAPPIST-1e</span>
+          <span class="chip" onclick="qc('How is the transit method used to detect exoplanets?')">Transit method</span>
+          <span class="chip" onclick="qc('What is the habitable zone around a red dwarf star?')">Red dwarf zone</span>
+          <span class="chip" onclick="qc('What is the nearest exoplanet to Earth?')">Nearest exoplanet</span>
+          <span class="chip" onclick="qc('What are hot Jupiters?')">Hot Jupiters</span>
+          <span class="chip" onclick="qc('Could Kepler-452b support life?')">Kepler-452b</span>
+        </div>
+        <div class="chat-in-row">
+          <input class="chat-inp" id="cin" placeholder="Ask anything about exoplanets..."
+            onkeydown="if(event.key==='Enter')doChat()">
+          <button class="chat-send" onclick="doChat()">SEND →</button>
+        </div>
+      </div>
+      <div class="topics-panel">
+        <div class="tp-head">TOPIC EXPLORER</div>
+        <div class="topic-list" id="topic-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TIMELINE ===== -->
+  <div class="page" id="page-timeline">
+    <div class="tl-wrap">
+      <div class="pg-head" style="margin-bottom:40px">
+        <div class="pg-title">DISCOVERY TIMELINE</div>
+        <div class="pg-sub">> 30 YEARS OF EXOPLANET EXPLORATION · 1992–2024</div>
+      </div>
+      <div class="tl-track" id="tl-mount"></div>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div class="page" id="page-quiz">
+    <div class="quiz-wrap">
+      <div class="pg-head">
+        <div class="pg-title">COSMIC QUIZ</div>
+        <div class="pg-sub">> TEST YOUR EXOPLANET KNOWLEDGE · 15 QUESTIONS</div>
+      </div>
+      <div id="quiz-body">
+        <div class="quiz-prog">
+          <div class="quiz-prog-fill" id="qprog" style="width:0%"></div>
+        </div>
+        <div class="quiz-q" id="qq"></div>
+        <div class="quiz-opts" id="qopts"></div>
+        <div class="quiz-explain" id="qexp"></div>
+        <div class="quiz-foot">
+          <div class="quiz-score-disp" id="qscore">SCORE: 0 / 0</div>
+          <button class="btn btn-outline" id="qnext" onclick="nextQ()" style="display:none">NEXT →</button>
+        </div>
+      </div>
+      <div class="quiz-result" id="quiz-result">
+        <div class="qr-num" id="qr-num">0/15</div>
+        <div class="qr-sub" id="qr-sub">Loading result...</div>
+        <button class="btn btn-glow" onclick="startQuiz()">↺ PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STAR SYSTEM ===== -->
+  <div class="page" id="page-system">
+    <div class="ss-wrap">
+      <div class="pg-head">
+        <div class="pg-title">STAR SYSTEM SIMULATOR</div>
+        <div class="pg-sub">> ANIMATED ORBITAL MECHANICS · REAL TRAPPIST-1 SYSTEM</div>
+      </div>
+      <div class="ss-controls">
+        <div class="fg">
+          <div class="fl">System</div>
+          <select id="sys-sel" onchange="loadSystem()" style="min-width:180px">
+            <option value="trappist">TRAPPIST-1 (7 planets)</option>
+            <option value="kepler">Kepler-62 (5 planets)</option>
+            <option value="solar">Our Solar System (8 planets)</option>
+            <option value="custom">Custom System</option>
+          </select>
+        </div>
+        <div class="fg">
+          <div class="fl">Speed</div><input type="range" min="0.2" max="5" step="0.1" value="1" id="speed-sl"
+            oninput="simSpeed=+this.value" style="width:120px">
+        </div>
+        <div class="fg" style="margin-left:auto">
+          <div class="fl">Show Labels</div>
+          <input type="checkbox" id="show-labels" checked onchange="showLabels=this.checked"
+            style="width:auto;height:auto;margin-top:8px;cursor:pointer">
+        </div>
+      </div>
+      <div class="ss-canvas-wrap">
+        <canvas id="ss-cv"></canvas>
+        <div class="ss-legend" id="ss-legend"></div>
+        <div class="ss-info" id="ss-info"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AI INSIGHTS ===== -->
+  <div class="page" id="page-ai">
+    <div class="wrap">
+      <div class="pg-head">
+        <div class="pg-title">AI INSIGHTS</div>
+        <div class="pg-sub">> ML ANALYSIS · CLUSTERING · ANOMALY DETECTION · SIMILARITY ENGINE</div>
+      </div>
+      <div class="ai-grid">
+        <div class="ai-card ai-full" style="--acc:linear-gradient(90deg,var(--c1),var(--c3))">
+          <div class="ac-t">◉ PLANET TYPE DISTRIBUTION</div>
+          <div class="ac-s">> 5,653 CONFIRMED PLANETS · NASA ARCHIVE 2024</div>
+          <canvas id="dist-cv" height="200" style="width:100%"></canvas>
+        </div>
+        <div class="ai-card" style="--acc:linear-gradient(90deg,var(--c1),var(--c2))">
+          <div class="ac-t">◈ K-MEANS CLUSTERING</div>
+          <div class="ac-s">> MASS vs RADIUS · 5 POPULATION CLUSTERS</div>
+          <canvas id="clus-cv" height="260" style="width:100%"></canvas>
+          <div class="leg" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:14px">
+            <div
+              style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2)">
+              <div style="width:10px;height:10px;border-radius:50%;background:#4fa3ff"></div>Gas Giants
+            </div>
+            <div
+              style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2)">
+              <div style="width:10px;height:10px;border-radius:50%;background:#00ff9d"></div>Earth-like
+            </div>
+            <div
+              style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2)">
+              <div style="width:10px;height:10px;border-radius:50%;background:#a259ff"></div>Super-Earths
+            </div>
+            <div
+              style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2)">
+              <div style="width:10px;height:10px;border-radius:50%;background:#ff6b35"></div>Hot Jupiters
+            </div>
+            <div
+              style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--txt2)">
+              <div style="width:10px;height:10px;border-radius:50%;background:#ff2d6b"></div>Neptune-like
+            </div>
+          </div>
+        </div>
+        <div class="ai-card" style="--acc:linear-gradient(90deg,var(--c5),var(--c4))">
+          <div class="ac-t">⚠ ANOMALY DETECTION</div>
+          <div class="ac-s">> ISOLATION FOREST · OUTLIER CONFIDENCE</div>
+          <div class="ano-list" id="ano-mount"></div>
+        </div>
+        <div class="ai-card" style="--acc:linear-gradient(90deg,var(--c3),var(--c1))">
+          <div class="ac-t">◎ SIMILARITY ENGINE</div>
+          <div class="ac-s">> COSINE SIMILARITY MATCHING</div>
+          <select id="simref" onchange="buildSim()" style="width:100%;margin-bottom:16px">
+            <option value="-1">Reference: Earth</option>
+          </select>
+          <div class="sim-list" id="sim-mount"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // =================== DATA ===================
+    const PL = [
+      { id: 0, n: "Kepler-452b", star: "Kepler-452", type: "Earth-like", mass: 5.0, rad: 1.6, temp: 265, per: 384.8, ax: 1.05, ecc: 0.0, ly: 1400, hab: 73, c: ["#4a7fa5", "#2d5a7a", "#1a3a55"] },
+      { id: 1, n: "TRAPPIST-1e", star: "TRAPPIST-1", type: "Earth-like", mass: 0.77, rad: 0.92, temp: 251, per: 6.1, ax: 0.03, ecc: 0.0, ly: 39, hab: 85, c: ["#5a9a7a", "#3a7a5a", "#1a5a3a"] },
+      { id: 2, n: "Proxima Cen b", star: "Proxima Cen", type: "Earth-like", mass: 1.07, rad: 1.1, temp: 234, per: 11.2, ax: 0.05, ecc: 0.35, ly: 4.2, hab: 56, c: ["#8a7a6a", "#5a4a3a", "#3a2a1a"] },
+      { id: 3, n: "Kepler-62f", star: "Kepler-62", type: "Super-Earth", mass: 2.8, rad: 1.41, temp: 208, per: 267.3, ax: 0.718, ecc: 0.0, ly: 1200, hab: 64, c: ["#5a8a9a", "#3a6a7a", "#1a4a5a"] },
+      { id: 4, n: "HD 40307g", star: "HD 40307", type: "Super-Earth", mass: 7.1, rad: 1.8, temp: 226, per: 197.8, ax: 0.6, ecc: 0.22, ly: 42, hab: 48, c: ["#7a6a9a", "#5a4a7a", "#3a2a5a"] },
+      { id: 5, n: "GJ 667Cc", star: "GJ 667C", type: "Super-Earth", mass: 3.8, rad: 1.5, temp: 277, per: 28.1, ax: 0.125, ecc: 0.0, ly: 23, hab: 70, c: ["#6a8a5a", "#4a6a3a", "#2a4a1a"] },
+      { id: 6, n: "55 Cancri e", star: "55 Cnc", type: "Rocky", mass: 8.0, rad: 1.92, temp: 2400, per: 0.74, ax: 0.015, ecc: 0.05, ly: 41, hab: 2, c: ["#c05020", "#902010", "#601008"] },
+      { id: 7, n: "WASP-12b", star: "WASP-12", type: "Gas Giant", mass: 470, rad: 15.0, temp: 2600, per: 1.09, ax: 0.023, ecc: 0.05, ly: 870, hab: 0, c: ["#c07030", "#904010", "#602008"] },
+      { id: 8, n: "HD 189733b", star: "HD 189733", type: "Gas Giant", mass: 364, rad: 12.1, temp: 1200, per: 2.22, ax: 0.031, ecc: 0.0, ly: 64, hab: 1, c: ["#4060c0", "#204090", "#103060"] },
+      { id: 9, n: "Kepler-22b", star: "Kepler-22", type: "Super-Earth", mass: 36.0, rad: 2.4, temp: 295, per: 289.9, ax: 0.85, ecc: 0.72, ly: 620, hab: 42, c: ["#5a7a9a", "#3a5a7a", "#1a3a5a"] },
+      { id: 10, n: "GJ 1214b", star: "GJ 1214", type: "Neptune-like", mass: 6.3, rad: 2.68, temp: 393, per: 1.58, ax: 0.014, ecc: 0.0, ly: 48, hab: 5, c: ["#4a6aaa", "#2a4a8a", "#0a2a6a"] },
+      { id: 11, n: "Kepler-69c", star: "Kepler-69", type: "Super-Earth", mass: 6.0, rad: 1.71, temp: 300, per: 242.5, ax: 0.64, ecc: 0.0, ly: 2700, hab: 39, c: ["#8a6a4a", "#6a4a2a", "#4a2a0a"] },
+      { id: 12, n: "TRAPPIST-1d", star: "TRAPPIST-1", type: "Earth-like", mass: 0.39, rad: 0.78, temp: 288, per: 4.05, ax: 0.021, ecc: 0.0, ly: 39, hab: 78, c: ["#6a9a7a", "#4a7a5a", "#2a5a3a"] },
+      { id: 13, n: "LHS 1140b", star: "LHS 1140", type: "Super-Earth", mass: 6.98, rad: 1.73, temp: 230, per: 24.7, ax: 0.09, ecc: 0.0, ly: 40, hab: 67, c: ["#6a7aaa", "#4a5a8a", "#2a3a6a"] },
+      { id: 14, n: "K2-18b", star: "K2-18", type: "Neptune-like", mass: 8.63, rad: 2.71, temp: 265, per: 32.9, ax: 0.14, ecc: 0.2, ly: 124, hab: 44, c: ["#3a6a9a", "#1a4a7a", "#0a2a5a"] },
+      { id: 15, n: "TOI-700d", star: "TOI-700", type: "Earth-like", mass: 1.72, rad: 1.19, temp: 269, per: 37.4, ax: 0.163, ecc: 0.0, ly: 100, hab: 81, c: ["#5a8a7a", "#3a6a5a", "#1a4a3a"] },
+      { id: 16, n: "Kepler-1649c", star: "Kepler-1649", type: "Earth-like", mass: 1.2, rad: 1.06, temp: 234, per: 19.5, ax: 0.082, ecc: 0.0, ly: 300, hab: 75, c: ["#7a8a6a", "#5a6a4a", "#3a4a2a"] },
+      { id: 17, n: "Wolf 1061c", star: "Wolf 1061", type: "Super-Earth", mass: 3.41, rad: 1.66, temp: 275, per: 17.9, ax: 0.089, ecc: 0.11, ly: 14, hab: 62, c: ["#6a7a8a", "#4a5a6a", "#2a3a4a"] },
+      { id: 18, n: "Teegarden's b", star: "Teegarden", type: "Earth-like", mass: 1.05, rad: 1.02, temp: 260, per: 4.91, ax: 0.025, ecc: 0.0, ly: 12, hab: 80, c: ["#7a9a6a", "#5a7a4a", "#3a5a2a"] },
+      { id: 19, n: "Ross 128b", star: "Ross 128", type: "Earth-like", mass: 1.35, rad: 1.1, temp: 261, per: 9.87, ax: 0.049, ecc: 0.0, ly: 11, hab: 69, c: ["#6a8a9a", "#4a6a7a", "#2a4a5a"] },
+      { id: 20, n: "GJ 3293d", star: "GJ 3293", type: "Super-Earth", mass: 7.6, rad: 1.9, temp: 263, per: 48.1, ax: 0.19, ecc: 0.0, ly: 59, hab: 38, c: ["#8a7a5a", "#6a5a3a", "#4a3a1a"] },
+      { id: 21, n: "Kepler-296e", star: "Kepler-296", type: "Super-Earth", mass: 3.5, rad: 1.53, temp: 288, per: 34.1, ax: 0.13, ecc: 0.0, ly: 1670, hab: 51, c: ["#5a6a8a", "#3a4a6a", "#1a2a4a"] },
+      { id: 22, n: "HAT-P-32b", star: "HAT-P-32", type: "Gas Giant", mass: 580, rad: 18.5, temp: 1800, per: 2.15, ax: 0.034, ecc: 0.0, ly: 980, hab: 0, c: ["#c05838", "#904020", "#601808"] },
+      { id: 23, n: "GJ 832c", star: "GJ 832", type: "Super-Earth", mass: 5.4, rad: 1.7, temp: 253, per: 35.7, ax: 0.16, ecc: 0.18, ly: 16, hab: 55, c: ["#7a8a7a", "#5a6a5a", "#3a4a3a"] }
+    ];
+    let fil = [...PL];
+    let orbitRAF = null, ssRAF = null, simSpeed = 1, showLabels = true;
+
+    // =================== COSMOS ===================
+    (() => {
+      const cv = document.getElementById('cosmos'), ctx = cv.getContext('2d');
+      let W, H, stars = [];
+      function resize() { W = cv.width = innerWidth; H = cv.height = innerHeight; stars = []; for (let i = 0; i < 300; i++)stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .3, t: Math.random() * Math.PI * 2, s: Math.random() * .5, dx: (Math.random() - .5) * .05, a: Math.random() * .7 + .2 }); }
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        const g1 = ctx.createRadialGradient(W * .75, H * .15, 0, W * .75, H * .15, W * .55); g1.addColorStop(0, 'rgba(0,70,160,.04)'); g1.addColorStop(1, 'transparent'); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+        const g2 = ctx.createRadialGradient(W * .15, H * .8, 0, W * .15, H * .8, W * .45); g2.addColorStop(0, 'rgba(60,0,110,.035)'); g2.addColorStop(1, 'transparent'); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+        stars.forEach(s => { s.t += .014; s.x += s.dx; if (s.x < 0) s.x = W; if (s.x > W) s.x = 0; const a = s.a * (.5 + .5 * Math.sin(s.t + s.s * 8)); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(200,220,255,${a})`; ctx.fill(); });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize); resize(); draw();
+    })();
+
+    // =================== CURSOR ===================
+    document.addEventListener('mousemove', e => {
+      document.getElementById('cur').style.cssText += `;left:${e.clientX}px;top:${e.clientY}px`;
+      document.getElementById('cur-ring').style.cssText += `;left:${e.clientX}px;top:${e.clientY}px`;
+    });
+    document.querySelectorAll('.fcard').forEach(el => el.addEventListener('mousemove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%'); el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%'); }));
+
+    // =================== NAV ===================
+    function go(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+      document.querySelectorAll('.ntab').forEach(t => t.classList.remove('on'));
+      document.getElementById('page-' + id).classList.add('on');
+      const map = { home: 0, dash: 1, compare: 2, create: 3, bot: 4, timeline: 5, quiz: 6, system: 7 };
+      document.querySelectorAll('.ntab')[map[id]]?.classList.add('on');
+      window.scrollTo(0, 0);
+      if (id === 'dash') renderDash();
+      if (id === 'compare') initCompare();
+      if (id === 'create') rp();
+      if (id === 'bot') initTopics();
+      if (id === 'timeline') renderTL();
+      if (id === 'quiz') startQuiz();
+      if (id === 'system') { loadSystem(); }
+      if (id === 'ai') { renderClus(); renderAno(); buildSim(); renderDist(); }
+    }
+
+    // =================== UTILS ===================
+    function pStyle(p) { const [a, b, c] = p.c; return `background:radial-gradient(circle at 32% 32%,${a},${b} 55%,${c} 85%);box-shadow:0 0 20px ${a}55` }
+    function hCol(h) { return h >= 70 ? '#00ff9d' : h >= 40 ? '#ffd60a' : '#ff2d6b' }
+    function typeClass(t) { return { ['Earth-like']: 'te', ['Super-Earth']: 'ts', ['Gas Giant']: 'tg', ['Neptune-like']: 'tn', ['Rocky']: 'tr' }[t] || 'tr' }
+    function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r); ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath(); }
+
+    // =================== DASHBOARD ===================
+    function doFilter() {
+      const ty = document.getElementById('ft').value, ha = document.getElementById('fh').value, so = document.getElementById('fs').value, sq = document.getElementById('fq').value.toLowerCase();
+      fil = PL.filter(p => {
+        if (ty && p.type !== ty) return false;
+        if (sq && !p.n.toLowerCase().includes(sq)) return false;
+        if (ha === 'hi' && p.hab < 60) return false;
+        if (ha === 'md' && (p.hab < 30 || p.hab >= 60)) return false;
+        if (ha === 'lo' && p.hab >= 30) return false;
+        return true;
+      });
+      const sf = { n: (a, b) => a.n.localeCompare(b.n), h: (a, b) => b.hab - a.hab, d: (a, b) => a.ly - b.ly, m: (a, b) => a.mass - b.mass };
+      fil.sort(sf[so] || sf.n);
+      renderDash();
+    }
+    function renderDash() {
+      const g = document.getElementById('pgrid'); g.innerHTML = '';
+      document.getElementById('kshow').textContent = fil.length;
+      fil.forEach((p, i) => {
+        const hc = hCol(p.hab), tc = typeClass(p.type);
+        const d = document.createElement('div'); d.className = 'pcard click';
+        d.style.animationDelay = i * .04 + 's';
+        d.innerHTML = `<div class="pcard-top"><div class="pp" style="${pStyle(p)}">${p.type === 'Gas Giant' || p.type === 'Neptune-like' ? '<div class="pp-ring"></div>' : ''}</div><div class="pi"><div class="pn">${p.n}</div><span class="ptag ${tc}">${p.type}</span></div></div><div class="pstats"><div class="pst"><div class="pst-l">Mass</div><div class="pst-v">${p.mass} M⊕</div></div><div class="pst"><div class="pst-l">Radius</div><div class="pst-v">${p.rad} R⊕</div></div><div class="pst"><div class="pst-l">Temp</div><div class="pst-v">${p.temp} K</div></div><div class="pst"><div class="pst-l">Distance</div><div class="pst-v">${p.ly} ly</div></div></div><div class="pcard-ft"><div class="hb-head"><span>HABITABILITY</span><span style="color:${hc};font-family:'Share Tech Mono',monospace">${p.hab}%</span></div><div class="htrk"><div class="hfil" style="width:${p.hab}%;background:linear-gradient(90deg,${hc}88,${hc})"></div></div></div>`;
+        d.onclick = () => openDetail(p); g.appendChild(d);
+      });
+    }
+
+    // =================== DETAIL ===================
+    let orbitInterval = null;
+    function openDetail(p) {
+      if (orbitRAF) { cancelAnimationFrame(orbitRAF); orbitRAF = null; }
+      const hc = hCol(p.hab), hl = p.hab >= 60 ? 'POTENTIALLY HABITABLE' : p.hab >= 30 ? 'MARGINAL ZONE' : 'INHOSPITABLE', hcl = p.hab >= 60 ? 'bh' : p.hab >= 30 ? 'bm' : 'bi';
+      document.getElementById('dmount').innerHTML = `
+    <div class="dhero">
+      <div class="dscene">
+        <div class="dp-glow" style="background:radial-gradient(circle at center,${p.c[0]}22,transparent 70%)"></div>
+        <div class="dp" style="${pStyle(p)}"></div>
+        ${p.type === 'Gas Giant' || p.type === 'Neptune-like' ? `<div class="dp-ring" style="width:260px;height:64px"></div><div class="dp-ring" style="width:300px;height:74px;border-color:rgba(0,207,255,.15);animation-duration:14s"></div>` : ''}
+      </div>
+      <div class="dinfo">
+        <div class="dname">${p.n}</div>
+        <div class="dstar">HOST STAR: ${p.star.toUpperCase()} · ${p.ly} LIGHT YEARS</div>
+        <span class="ptag ${typeClass(p.type)}" style="font-size:11px;padding:4px 14px">${p.type}</span>
+        <div class="dgrid">
+          <div class="dstat"><div class="dstat-l">Mass</div><div class="dstat-v">${p.mass}<span class="dstat-u"> M⊕</span></div></div>
+          <div class="dstat"><div class="dstat-l">Radius</div><div class="dstat-v">${p.rad}<span class="dstat-u"> R⊕</span></div></div>
+          <div class="dstat"><div class="dstat-l">Temperature</div><div class="dstat-v">${p.temp}<span class="dstat-u"> K</span></div></div>
+          <div class="dstat"><div class="dstat-l">Period</div><div class="dstat-v">${p.per}<span class="dstat-u"> days</span></div></div>
+          <div class="dstat"><div class="dstat-l">Semi-major axis</div><div class="dstat-v">${p.ax}<span class="dstat-u"> AU</span></div></div>
+          <div class="dstat"><div class="dstat-l">Eccentricity</div><div class="dstat-v">${p.ecc}</div></div>
+        </div>
+        <div class="dscore-row">
+          <div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--txt3);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px">AI Habitability Score</div><div class="dscore-big" style="color:${hc}">${p.hab}%</div></div>
+          <div class="dscore-badge ${hcl}">${hl}</div>
+        </div>
+      </div>
+    </div>
+    <div class="dsec"><div class="sec-h">ORBITAL SIMULATION</div><div class="orb-wrap"><canvas id="orb-cv"></canvas></div></div>
+    <div class="dsec"><div class="sec-h">PARAMETER ANALYSIS</div>
+      <div style="background:var(--panel);border:1px solid var(--b1);border-radius:12px;padding:26px">
+        <div class="bars">
+          <div class="brow"><span class="blb">Mass</span><div class="btrk"><div class="bfil" style="width:${Math.min(p.mass / 15 * 100, 100)}%;background:linear-gradient(90deg,var(--c2),#c084fc)"></div></div><span class="bvl">${p.mass} M⊕</span></div>
+          <div class="brow"><span class="blb">Radius</span><div class="btrk"><div class="bfil" style="width:${Math.min(p.rad / 5 * 100, 100)}%;background:linear-gradient(90deg,var(--c1),var(--c3))"></div></div><span class="bvl">${p.rad} R⊕</span></div>
+          <div class="brow"><span class="blb">Temperature</span><div class="btrk"><div class="bfil" style="width:${Math.min(p.temp / 900 * 100, 100)}%;background:linear-gradient(90deg,var(--c3),var(--c1),var(--c5))"></div></div><span class="bvl">${p.temp} K</span></div>
+          <div class="brow"><span class="blb">Orbital Period</span><div class="btrk"><div class="bfil" style="width:${Math.min(p.per / 1000 * 100, 100)}%;background:linear-gradient(90deg,var(--c4),var(--c5))"></div></div><span class="bvl">${p.per}d</span></div>
+          <div class="brow"><span class="blb">Habitability</span><div class="btrk"><div class="bfil" style="width:${p.hab}%;background:linear-gradient(90deg,${hc}88,${hc})"></div></div><span class="bvl">${p.hab}%</span></div>
+        </div>
+      </div>
+    </div>`;
+      go('detail');
+      setTimeout(() => startOrbit(p), 80);
+    }
+    function startOrbit(p) {
+      const cv = document.getElementById('orb-cv'); if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const resize = () => { cv.width = cv.parentElement.clientWidth; cv.height = cv.parentElement.clientHeight || 300; };
+      resize();
+      const [c1] = p.c; let a = 0;
+      function draw() {
+        const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+        ctx.fillStyle = '#000308'; ctx.fillRect(0, 0, W, H);
+        const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 38); sg.addColorStop(0, '#fffde0'); sg.addColorStop(.3, '#ffaa30'); sg.addColorStop(.6, 'rgba(255,100,0,.3)'); sg.addColorStop(1, 'transparent');
+        ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fillStyle = sg; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); const sc = ctx.createRadialGradient(cx - 3, cy - 3, 0, cx, cy, 14); sc.addColorStop(0, '#fff8e0'); sc.addColorStop(.6, '#ffcc00'); sc.addColorStop(1, '#ff8800'); ctx.fillStyle = sc; ctx.fill();
+        const R = Math.min(W, H) * .36;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(0,207,255,.1)'; ctx.lineWidth = 1; ctx.setLineDash([3, 8]); ctx.stroke(); ctx.setLineDash([]);
+        for (let i = 30; i > 0; i--) { const ta = a - i * .055, tx = cx + Math.cos(ta) * R, ty = cy + Math.sin(ta) * R; ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI * 2); ctx.fillStyle = c1 + Math.floor((30 - i) / 30 * 50 + 5).toString(16).padStart(2, '0'); ctx.fill(); }
+        const px = cx + Math.cos(a) * R, py = cy + Math.sin(a) * R;
+        const pg = ctx.createRadialGradient(px - 4, py - 4, 0, px, py, 14); pg.addColorStop(0, p.c[0]); pg.addColorStop(.5, p.c[1]); pg.addColorStop(1, p.c[2]);
+        ctx.beginPath(); ctx.arc(px, py, 14, 0, Math.PI * 2); ctx.fillStyle = pg; ctx.fill();
+        const gg = ctx.createRadialGradient(px, py, 0, px, py, 26); gg.addColorStop(0, c1 + '44'); gg.addColorStop(1, 'transparent');
+        ctx.beginPath(); ctx.arc(px, py, 26, 0, Math.PI * 2); ctx.fillStyle = gg; ctx.fill();
+        ctx.fillStyle = 'rgba(0,207,255,.45)'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; ctx.fillText(p.n, px, py - 22);
+        a += .011; orbitRAF = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // =================== COMPARE ===================
+    function initCompare() {
+      ['cpa', 'cpb'].forEach((id, i) => {
+        const sel = document.getElementById(id); sel.innerHTML = '';
+        PL.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.n; sel.appendChild(o); });
+        sel.value = i === 0 ? 0 : 1;
+      });
+      buildCompare();
+    }
+    function buildCompare() {
+      const pa = PL[+document.getElementById('cpa').value] || PL[0];
+      const pb = PL[+document.getElementById('cpb').value] || PL[1];
+      const fields = [
+        { l: 'Mass', ka: 'mass', kb: 'mass', unit: 'M⊕', lower: false },
+        { l: 'Radius', ka: 'rad', kb: 'rad', unit: 'R⊕', lower: false },
+        { l: 'Temperature', ka: 'temp', kb: 'temp', unit: 'K', lower: true },
+        { l: 'Orbital Period', ka: 'per', kb: 'per', unit: 'd', lower: false },
+        { l: 'Distance', ka: 'ly', kb: 'ly', unit: 'ly', lower: true },
+        { l: 'Habitability', ka: 'hab', kb: 'hab', unit: '%', lower: false },
+        { l: 'Eccentricity', ka: 'ecc', kb: 'ecc', unit: '', lower: true },
+      ];
+      function scoreWin(p) { let s = 0; fields.forEach(f => { const av = p[f.ka], bv = pb[f.kb]; if (f.l === 'Habitability') { if (av > bv) s++; } else if (f.l === 'Temperature') { if (av > 180 && av < 350) s++; } else if (f.l === 'Distance') { if (av < bv) s++; } else if (f.l === 'Eccentricity') { if (av < bv) s++; } else { if (av < bv) s++; } }); return s; }
+      const sc_a = pa.hab, sc_b = pb.hab;
+      function rowsHTML(pa, pb, side) {
+        return fields.map(f => {
+          const av = pa[f.ka], bv = pb[f.kb];
+          let win = false;
+          if (f.l === 'Habitability') win = side === 'a' ? av > bv : bv > av;
+          else if (f.l === 'Temperature') win = side === 'a' ? (av > 180 && av < 350) : (bv > 180 && bv < 350);
+          else if (f.l === 'Distance' || f.l === 'Eccentricity') win = side === 'a' ? av < bv : bv < av;
+          else win = false;
+          const val = side === 'a' ? av : bv;
+          return `<div class="cmp-stat-row ${win ? 'win' : ''}"><span class="cmp-sl">${f.l}</span><span class="cmp-sv">${val}${f.unit ? ` ${f.unit}` : ''}</span></div>`;
+        }).join('');
+      }
+      document.getElementById('cmp-mount').innerHTML = `
+    <div class="cmp-grid">
+      <div class="cmp-sel">
+        <div class="cmp-title">PLANET A</div>
+        <div class="pp" style="${pStyle(pa)};width:120px;height:120px;margin:20px auto;display:block"></div>
+        <div class="cmp-name">${pa.n}</div>
+        <div class="cmp-tag"><span class="ptag ${typeClass(pa.type)}">${pa.type}</span></div>
+        <div class="cmp-stats">${rowsHTML(pa, pb, 'a')}</div>
+      </div>
+      <div class="cmp-mid">
+        <div class="vs-badge">VS</div>
+        <div class="cmp-score-wrap">
+          <div class="cmp-score-lbl">HABITABILITY</div>
+          <div class="cmp-score-val" style="color:${hCol(sc_a)}">${sc_a}%</div>
+          <div class="cmp-score-sub">Planet A</div>
+        </div>
+        <div style="width:1px;height:24px;background:var(--b1)"></div>
+        <div class="cmp-score-wrap">
+          <div class="cmp-score-lbl">HABITABILITY</div>
+          <div class="cmp-score-val" style="color:${hCol(sc_b)}">${sc_b}%</div>
+          <div class="cmp-score-sub">Planet B</div>
+        </div>
+        <div class="cmp-score-wrap" style="background:${sc_a > sc_b ? 'rgba(0,255,157,.06)' : 'rgba(255,45,107,.06)'};border-color:${sc_a > sc_b ? 'rgba(0,255,157,.3)' : 'rgba(255,45,107,.3)'}">
+          <div class="cmp-score-lbl">WINNER</div>
+          <div style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;color:${sc_a >= sc_b ? 'var(--c3)' : 'var(--c5)'};">${sc_a >= sc_b ? pa.n : pb.n}</div>
+          <div class="cmp-score-sub">${sc_a >= sc_b ? '+' + Math.abs(sc_a - sc_b) : '+' + Math.abs(sc_b - sc_a)} pts hab</div>
+        </div>
+      </div>
+      <div class="cmp-sel">
+        <div class="cmp-title">PLANET B</div>
+        <div class="pp" style="${pStyle(pb)};width:120px;height:120px;margin:20px auto;display:block"></div>
+        <div class="cmp-name">${pb.n}</div>
+        <div class="cmp-tag"><span class="ptag ${typeClass(pb.type)}">${pb.type}</span></div>
+        <div class="cmp-stats">${rowsHTML(pb, pa, 'b')}</div>
+      </div>
+    </div>`;
+    }
+
+    // =================== CREATE PLANET ===================
+    function sv(el, vid, dec) { const mn = +el.min, mx = +el.max, v = +el.value; el.style.setProperty('--pct', ((v - mn) / (mx - mn) * 100) + '%'); document.getElementById(vid).textContent = v.toFixed(dec); }
+    function rp() {
+      const mass = +document.getElementById('sm').value, rad = +document.getElementById('sr').value, temp = +document.getElementById('st').value, per = +document.getElementById('sp').value, ax = +document.getElementById('sa').value, ecc = +document.getElementById('se').value, star = document.getElementById('sstar').value;
+      const ts = temp >= 250 && temp <= 310 ? 1 : temp >= 180 && temp <= 440 ? Math.max(0, 1 - Math.abs(temp - 280) / 130) : 0;
+      const ms = mass >= .5 && mass <= 5 ? 1 : Math.max(0, 1 - Math.abs(mass - 2.5) / 6);
+      const os = ecc < .3 ? 1 - ecc : .15;
+      const sb = { G: 1, K: .92, M: .72, F: .82 }[star] || .8;
+      let sc = Math.round((ts * .4 + ms * .3 + os * .3) * sb * 100); sc = Math.max(0, Math.min(99, sc));
+      const hc = hCol(sc);
+      document.getElementById('sarc').style.stroke = hc; document.getElementById('sarc').style.strokeDashoffset = 351.9 * (1 - sc / 100);
+      document.getElementById('snum').textContent = sc + '%'; document.getElementById('snum').style.color = hc;
+      const bd = document.getElementById('sbadge');
+      if (sc >= 60) { bd.textContent = 'POTENTIALLY HABITABLE'; bd.className = 'sbadge bh'; }
+      else if (sc >= 30) { bd.textContent = 'MARGINAL ZONE'; bd.className = 'sbadge bm'; }
+      else { bd.textContent = 'INHOSPITABLE'; bd.className = 'sbadge bi'; }
+      let cls = 'Rocky'; if (mass < 2 && rad < 1.5 && temp > 180 && temp < 380) cls = 'Earth-like'; else if (mass <= 7 && rad <= 2.2) cls = 'Super-Earth'; else if (rad > 4) cls = 'Gas Giant'; else cls = 'Neptune-like';
+      document.getElementById('pcls').textContent = cls;
+      const tl = temp < 200 ? 'Frozen' : temp < 260 ? 'Cold' : temp < 320 ? 'Temperate' : temp < 450 ? 'Warm' : temp < 700 ? 'Hot' : 'Scorching';
+      document.getElementById('ptlbl').textContent = `${tl} · ${Math.round(temp)} K`;
+      document.getElementById('pbt').style.width = Math.round(ts * 100) + '%'; document.getElementById('pbm').style.width = Math.round(ms * 100) + '%'; document.getElementById('pbo').style.width = Math.round(os * 100) + '%';
+      // Draw planet
+      const cv = document.getElementById('pcv'), ctx = cv.getContext('2d'); ctx.clearRect(0, 0, 140, 140);
+      let c1, c2, c3;
+      if (temp < 200) { c1 = '#b0d0f0'; c2 = '#7090c0'; c3 = '#405080'; } else if (temp < 280) { c1 = '#6aaa8a'; c2 = '#3a7a6a'; c3 = '#1a5a4a'; } else if (temp < 350) { c1 = '#6a9a7a'; c2 = '#3a7a5a'; c3 = '#1a5a3a'; } else if (temp < 550) { c1 = '#c08050'; c2 = '#905030'; c3 = '#603010'; } else { c1 = '#d04020'; c2 = '#a02010'; c3 = '#601008'; }
+      if (mass > 50) { c1 = '#5080d0'; c2 = '#3060a0'; c3 = '#104070'; }
+      const g = ctx.createRadialGradient(46, 46, 0, 70, 70, 68); g.addColorStop(0, c1); g.addColorStop(.5, c2); g.addColorStop(1, c3);
+      ctx.beginPath(); ctx.arc(70, 70, 62, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+      if (temp > 180 && temp < 500 && mass < 12) { const ag = ctx.createRadialGradient(50, 45, 10, 70, 70, 68); ag.addColorStop(.72, 'transparent'); ag.addColorStop(.86, 'rgba(100,200,255,.07)'); ag.addColorStop(1, 'rgba(100,200,255,.18)'); ctx.beginPath(); ctx.arc(70, 70, 62, 0, Math.PI * 2); ctx.fillStyle = ag; ctx.fill(); }
+      document.getElementById('pglow').style.background = `radial-gradient(circle at center,${c1}44,transparent 70%)`;
+      // AI insight (rule-based)
+      const box = document.getElementById('ai-create-box');
+      const habWord = sc >= 70 ? 'high habitability potential' : sc >= 40 ? 'moderate habitability' : sc < 15 ? 'virtually uninhabitable' : 'marginal habitability';
+      const atmos = temp > 180 && temp < 500 && mass > 0.3 && mass < 8 ? 'The planet is likely to retain a stable atmosphere.' : 'The extreme conditions would make atmospheric retention challenging.';
+      const water = temp >= 250 && temp <= 350 && mass > 0.4 && mass < 8 ? 'Liquid water could exist on the surface.' : 'Surface liquid water is unlikely under these conditions.';
+      const starNote = { G: 'A Sun-like G-type host provides stable, moderate UV radiation.', K: 'K-type stars are considered ideal for habitability — long-lived and stable.', M: 'The M-type red dwarf host means the planet likely faces tidal locking.', F: 'F-type stars are hotter and shorter-lived, raising UV radiation concerns.' }[star];
+      box.innerHTML = `<div class="ins-section"><div class="ins-label">Classification</div>This ${cls} world has ${habWord} (${sc}%). ${atmos}</div><div class="ins-section"><div class="ins-label">Surface Conditions</div>${water} At ${Math.round(temp)}K, the surface would be ${tl.toLowerCase()}.</div><div class="ins-section"><div class="ins-label">Stellar Environment</div>${starNote} Orbital eccentricity of ${ecc} suggests ${ecc < 0.1 ? 'a nearly circular, stable orbit' : ecc < 0.4 ? 'moderate seasonal variation' : 'extreme seasonal swings'}.</div>`;
+    }
+
+    // =================== EXOBOT ===================
+    const KB = {
+      'habitable|habitability|habitable zone|life|support life': `A planet is considered potentially habitable if it's in the "habitable zone" — the distance from its star where liquid water can exist on the surface. Key factors include: surface temperature (roughly 180–330K), a rocky composition, atmospheric pressure, magnetic field protection, and appropriate mass (too small = loses atmosphere; too large = hydrogen envelope). Earth-like planets around K-type stars are considered the best candidates due to long stellar lifetimes and moderate radiation.`,
+      'transit|transit method|detection|detect|find exoplanet': `The transit method detects exoplanets when a planet passes in front of its star, causing a tiny, measurable dip in brightness. NASA's Kepler mission used this to find over 2,600 planets. The dip's depth tells us the planet's size (relative to the star), and repeated transits give us the orbital period. The Transiting Exoplanet Survey Satellite (TESS) continues this work, scanning the entire sky.`,
+      'radial velocity|doppler|wobble': `The radial velocity (Doppler) method detects the subtle "wobble" a planet induces in its host star. As the planet orbits, it gravitationally tugs the star, causing a periodic red-shift/blue-shift in the star's spectral lines. This technique is best for massive planets in close orbits. It was the method used to discover 51 Pegasi b in 1995 — the first confirmed exoplanet around a Sun-like star.`,
+      'trappist|trappist-1': `TRAPPIST-1 is an ultra-cool red dwarf star 39 light-years away hosting 7 Earth-sized planets — the most terrestrial planets found in a single system. Three (e, f, g) are in the habitable zone. TRAPPIST-1e is considered the most potentially habitable, with a mass of 0.77 Earth masses, radius 0.92 R⊕, and equilibrium temperature of ~251K. The James Webb Space Telescope is currently studying their atmospheres.`,
+      'kepler-452|kepler 452b': `Kepler-452b is often called "Earth's cousin" — a Super-Earth orbiting a G-type star very similar to our Sun. It's 1,400 light-years away with a radius 1.6× Earth's and an orbital period of 385 days. It receives similar light energy to Earth. However, its 5 Earth-mass body suggests a thick atmosphere and possibly higher gravity. Its host star is 1.5 billion years older than our Sun, making it a fascinating target for studying long-term planetary evolution.`,
+      'proxima|proxima centauri': `Proxima Centauri b is the closest known exoplanet to Earth at just 4.2 light-years, orbiting our nearest stellar neighbor. It's about 1.07 Earth masses in the habitable zone, completing an orbit every 11.2 days. However, Proxima Centauri is a red dwarf prone to intense stellar flares, which may strip any atmosphere. Its eccentricity of 0.35 also creates temperature swings. Despite challenges, it remains one of the most studied candidates.`,
+      'toi-700d|toi 700': `TOI-700d was discovered by TESS in 2020 — one of the first Earth-sized planets in the habitable zone found by that mission. Located 100 light-years away with a radius of 1.19 R⊕ and mass of 1.72 M⊕, it receives ~86% of the energy Earth gets from the Sun. Its host star is a small, cool M-dwarf with relatively low flare activity, making it a promising candidate. NASA gave it 81% habitability score in our system.`,
+      'super earth|super-earth': `Super-Earths are planets with masses between 1 and 10 Earth masses, larger than Earth but smaller than Neptune. They're the most common planet type detected and have no analog in our solar system. Some may be rocky "mega-Earths," while others could be "mini-Neptunes" with thick gas envelopes. LHS 1140b, GJ 667Cc, and Wolf 1061c are notable habitable-zone Super-Earths in our database.`,
+      'hot jupiter|hot jupiters|wasp-12|wasp 12': `Hot Jupiters are gas giant planets (Jupiter-mass or larger) orbiting extremely close to their host stars — often completing orbits in just 1–5 days. WASP-12b in our database is a classic example: 470 Jupiter masses, surface temperature 2600K, orbital period just 1.09 days. They're thought to have migrated inward from formation zones beyond the frost line. Their proximity to their stars causes extreme tidal forces and atmospheric escape.`,
+      'habitable zone|goldilocks': `The habitable zone (or "Goldilocks Zone") is the range of orbital distances where a planet could maintain liquid water on its surface, given the right atmospheric pressure. Its boundaries depend on the star's luminosity: for a Sun-like star, roughly 0.95–1.37 AU. For cool red dwarfs like TRAPPIST-1, it's much closer — around 0.02–0.08 AU. The concept is a simplified guide; a planet's actual habitability depends on many additional factors including greenhouse gases, albedo, and geological activity.`,
+      'red dwarf|m-type|m dwarf': `Red dwarfs (M-type stars) are the most common stars in the galaxy — making up ~75% of all stars. They're cooler (2,500–4,000K), dimmer, and much longer-lived than our Sun (up to 10 trillion years vs. 10 billion). Planets in their habitable zones are very close-in, potentially tidally locked (one side always facing the star), and face elevated UV/X-ray flare activity. Despite challenges, many astronomers consider red dwarfs the best places to search for life due to their abundance.`,
+      'james webb|jwst|webb telescope': `The James Webb Space Telescope (launched December 2021) is revolutionizing exoplanet science. Its infrared instruments can analyze the atmospheric composition of transiting exoplanets by studying starlight filtered through their atmospheres — a technique called transmission spectroscopy. Webb has already detected CO₂, sulfur dioxide, and water vapor in exoplanet atmospheres. It's currently studying TRAPPIST-1 planets, K2-18b (which showed hints of dimethyl sulfide — a biosignature), and many other targets.`,
+      'k2-18|k2-18b': `K2-18b is a fascinating Neptune-like world 124 light-years away. At 8.63 Earth masses and 2.71 Earth radii, it sits in its star's habitable zone. In 2023, James Webb Space Telescope observations detected carbon dioxide and methane in its atmosphere — and a possible hint of dimethyl sulfide, a gas produced by life on Earth. Scientists think K2-18b may be a "Hycean world" — a planet with a hydrogen-rich atmosphere and liquid water ocean beneath.`,
+      'kepler|kepler mission|kepler telescope': `NASA's Kepler Space Telescope (2009–2018) was the most successful exoplanet hunter in history. Using the transit method, it confirmed over 2,600 exoplanets and revealed that planets are extraordinarily common — most stars have them. Kepler discovered that Earth-sized planets are the most numerous, that multi-planet systems are common, and that the habitable zone is filled with Super-Earths. Its successor, TESS, continues the search with full-sky coverage.`,
+      'tess|tess mission': `TESS (Transiting Exoplanet Survey Satellite), launched in 2018, is NASA's current exoplanet hunter. Unlike Kepler, which stared at one patch of sky, TESS scans nearly the entire sky in 2-year cycles. It focuses on nearby, bright stars — ideal for follow-up atmospheric studies with JWST. TESS has discovered thousands of candidates and confirmed hundreds, including TOI-700d, one of the first Earth-sized planets in the habitable zone found by the mission.`,
+      'nearest|closest|proxima': `The nearest confirmed exoplanet to Earth is Proxima Centauri b at just 4.2 light-years — orbiting our nearest stellar neighbor. Next closest in our database is Teegarden's b at 12 light-years, followed by Ross 128b at 11 light-years and Wolf 1061c at 14 light-years. At current spacecraft speeds (~60,000 km/h), reaching Proxima Centauri b would take about 75,000 years. Breakthrough Starshot aims to send laser-propelled nanoprobes there within decades.`,
+      'atmosphere|atmospheric': `Exoplanet atmospheres are studied through transmission spectroscopy — measuring how starlight is absorbed as it passes through the planet's atmosphere during a transit. Different molecules absorb different wavelengths, allowing astronomers to detect water, CO₂, methane, oxygen, and more. Key biosignatures being searched for include O₂ (produced by photosynthesis), methane (produced by life), and nitrous oxide. The James Webb Space Telescope has the sensitivity to detect these in Earth-like planets around small stars.`,
+      'direct imaging|direct image': `Direct imaging of exoplanets is the most challenging detection method — planets are billions of times fainter than their host stars. It requires blocking the starlight with a coronagraph or starshade. So far, mostly young, hot, massive planets far from their stars have been directly imaged. The HR 8799 system has 4 directly imaged giant planets. Future telescopes like the Habitable Worlds Observatory (planned 2040s) aim to directly image Earth-like planets and analyze their atmospheres.`,
+      'biosignature|signs of life|life': `Biosignatures are chemical or physical indicators that could indicate the presence of life. Key atmospheric biosignatures include: O₂/O₃ (oxygen from photosynthesis), CH₄ (methane from biology), N₂O (nitrous oxide), and dimethyl sulfide. A combination of O₂ + CH₄ is particularly compelling, as they react and shouldn't coexist without constant biological replenishment. Surface biosignatures include the "vegetation red edge" — a sharp reflectance feature from chlorophyll.`,
+      'how many|how many exoplanets|total': `As of 2024, NASA's Exoplanet Archive lists 5,653 confirmed exoplanets across 4,171 planetary systems. Statistical analyses suggest there are likely more planets than stars in the Milky Way — meaning hundreds of billions of planets in our galaxy alone. Of these, an estimated 300 million may be rocky planets in habitable zones of Sun-like stars. The galaxy's planet count likely exceeds a trillion when including sub-stellar companions.`,
+      'first exoplanet|51 peg|51 pegasi|1995': `The first confirmed exoplanet around a Sun-like star was 51 Pegasi b, discovered in 1995 by Michel Mayor and Didier Queloz using the radial velocity method. It was a shocking discovery — a Jupiter-mass planet completing an orbit in just 4.2 days, far closer to its star than Mercury is to our Sun. This "hot Jupiter" defied existing planetary formation models. Mayor and Queloz were awarded the Nobel Prize in Physics in 2019 for this discovery.`
+    };
+
+    const TOPICS = [
+      { cat: 'Detection Methods', items: ['Transit method', 'Radial velocity / Doppler', 'Direct imaging'] },
+      { cat: 'Famous Planets', items: ['TRAPPIST-1 system', 'Kepler-452b', 'Proxima Centauri b', 'TOI-700d', 'K2-18b'] },
+      { cat: 'Planet Types', items: ['Super-Earths', 'Hot Jupiters', 'Red dwarf planets'] },
+      { cat: 'Habitability', items: ['Habitable zone / Goldilocks', 'Biosignatures / signs of life', 'Atmospheric science'] },
+      { cat: 'Missions & Telescopes', items: ['Kepler Mission', 'TESS Mission', 'James Webb Telescope'] },
+      { cat: 'Key Concepts', items: ['How many exoplanets?', 'First exoplanet discovery', 'Nearest exoplanets'] }
+    ];
+
+    function initTopics() {
+      const tl = document.getElementById('topic-list'); tl.innerHTML = '';
+      TOPICS.forEach(cat => {
+        const h = document.createElement('div'); h.style.cssText = 'padding:10px 20px 6px;font-family:"Share Tech Mono",monospace;font-size:9px;color:var(--c1);letter-spacing:3px;text-transform:uppercase;'; h.textContent = cat.cat; tl.appendChild(h);
+        cat.items.forEach(item => { const d = document.createElement('div'); d.className = 'topic-item click'; d.textContent = item; d.onclick = () => { document.getElementById('cin').value = item; doChat(); }; tl.appendChild(d); });
+      });
+    }
+
+    function findAnswer(q) {
+      const ql = q.toLowerCase();
+      for (const [keys, ans] of Object.entries(KB)) {
+        if (keys.split('|').some(k => ql.includes(k))) return ans;
+      }
+      // Check planet names from database
+      const found = PL.find(p => ql.includes(p.n.toLowerCase().split(' ')[0]) || ql.includes(p.n.toLowerCase()));
+      if (found) { return `${found.n} is a ${found.type} exoplanet orbiting ${found.star}, located ${found.ly} light-years from Earth. Key parameters: mass = ${found.mass} M⊕, radius = ${found.rad} R⊕, equilibrium temperature = ${found.temp}K, orbital period = ${found.per} days. Our AI habitability model scores it ${found.hab}% — ${found.hab >= 70 ? 'potentially habitable' : found.hab >= 40 ? 'marginally habitable' : 'likely uninhabitable'}. ${found.hab >= 60 ? `It's one of the more promising candidates in our database.` : found.temp > 800 ? `Its extreme temperature makes life as we know it impossible.` : `Its parameters place it outside the ideal habitability range.`}`; }
+      return `That's a fascinating question about exoplanet science! While I don't have a specific entry for that exact query, I can tell you that exoplanet research is one of the fastest-moving fields in astronomy. Our database contains 24 well-studied worlds ranging from scorching hot Jupiters to cool, potentially habitable Super-Earths. Try asking about specific planets (TRAPPIST-1e, Kepler-452b), detection methods (transit, radial velocity), or habitability concepts. You can also browse the topic list on the right!`;
+    }
+
+    function addMsg(t, r) { const log = document.getElementById('chat-log'), d = document.createElement('div'); d.className = 'msg msg-' + r; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+    function addLoader() { const id = 'ld' + Date.now(), log = document.getElementById('chat-log'), d = document.createElement('div'); d.className = 'msg msg-b'; d.id = id; d.innerHTML = '<div class="typing"><div class="td"></div><div class="td"></div><div class="td"></div></div>'; log.appendChild(d); log.scrollTop = log.scrollHeight; return id; }
+    function removeLoader(id) { document.getElementById(id)?.remove(); }
+
+    function doChat() {
+      const inp = document.getElementById('cin'), msg = inp.value.trim(); if (!msg) return;
+      addMsg(msg, 'u'); inp.value = '';
+      const lid = addLoader();
+      setTimeout(() => { removeLoader(lid); addMsg(findAnswer(msg), 'b'); }, 600 + Math.random() * 400);
+    }
+    function qc(q) { document.getElementById('cin').value = q; doChat(); }
+
+    // =================== TIMELINE ===================
+    const TL_DATA = [
+      { yr: '1992', n: 'PSR 1257+12 b & c', fact: 'First confirmed exoplanets discovered by Aleksander Wolszczan orbiting a pulsar — a dead, rapidly spinning neutron star. Completely hostile to life, but proved planets exist beyond our solar system.', tags: ['First Discovery', 'Pulsar Planet'] },
+      { yr: '1995', n: '51 Pegasi b', fact: 'Michel Mayor & Didier Queloz discover the first exoplanet around a Sun-like star using radial velocity. A Jupiter-mass "hot Jupiter" orbiting its star every 4.2 days. Awarded the 2019 Nobel Prize in Physics.', tags: ['Nobel Prize', 'Hot Jupiter', 'Radial Velocity'], col: 'var(--c6)' },
+      { yr: '1999', n: 'HD 209458 b', fact: 'First exoplanet to be observed transiting its star, confirming the transit detection method. Later became the first exoplanet with a detected atmosphere (hydrogen, oxygen, carbon).', tags: ['First Transit', 'Atmosphere Detected'], col: 'var(--c1)' },
+      { yr: '2008', n: 'HR 8799 bcde', fact: 'First exoplanets to be directly photographed by a telescope. Four massive Jupiter-like worlds surrounding a nearby star, imaged using adaptive optics at Keck and Gemini telescopes.', tags: ['Direct Imaging', 'Multi-planet System'], col: 'var(--c2)' },
+      { yr: '2009', n: 'Kepler Space Telescope Launch', fact: 'NASA launches Kepler — the most successful exoplanet hunter ever. Stares at 150,000 stars simultaneously looking for transits. Over 9 years it would confirm 2,662 planets and reveal worlds are everywhere.', tags: ['NASA Mission', 'Game Changer'], col: 'var(--c3)' },
+      { yr: '2011', n: 'Kepler-22b', fact: 'First confirmed exoplanet in the habitable zone of a Sun-like star. At 2.4 Earth radii and 295K equilibrium temperature, it raised hopes for a water world, though its exact composition is unknown.', tags: ['Habitable Zone', 'Milestone'], col: 'var(--c3)' },
+      { yr: '2014', n: 'Kepler-186f', fact: 'First Earth-sized exoplanet confirmed in the habitable zone of another star — a red dwarf 500 light-years away. At 1.11 Earth radii, it represented a milestone in the search for a true Earth analogue.', tags: ['Earth-sized', 'Habitable Zone'], col: 'var(--c3)' },
+      { yr: '2015', n: 'Kepler-452b (Earth\'s Cousin)', fact: 'Kepler-452b orbits a G-type star (like our Sun) in 385 days in the habitable zone, 1,400 light-years away. At 1.6 R⊕, it was dubbed "Earth\'s older cousin" — its star is 1.5 billion years older than the Sun.', tags: ['Earth Analogue', 'G-type Star'], col: 'var(--c4)' },
+      { yr: '2016', n: 'Proxima Centauri b', fact: 'An Earth-mass planet discovered orbiting our nearest stellar neighbor at just 4.2 light-years — technically reachable with future starships. It orbits in the habitable zone but faces intense stellar flares from Proxima Centauri.', tags: ['Nearest Exoplanet', '4.2 Light Years'], col: 'var(--c5)' },
+      { yr: '2017', n: 'TRAPPIST-1 System (7 planets)', fact: 'The most remarkable exoplanet discovery: 7 Earth-sized planets orbiting an ultra-cool red dwarf 39 light-years away, including 3 in the habitable zone. All 7 planets receive similar stellar flux to Venus, Earth, and Mars.', tags: ['7 Planets', '3 Habitable Zone', 'Historic'], col: 'var(--c3)' },
+      { yr: '2018', n: 'TESS Launch + TOI-700d', fact: 'NASA\'s TESS satellite launches, beginning a full-sky exoplanet survey. By 2020, it discovers TOI-700d — the first Earth-sized habitable zone planet found by TESS, scoring 81% on our habitability model.', tags: ['TESS Mission', 'Earth-sized'], col: 'var(--c1)' },
+      { yr: '2022', n: 'James Webb Telescope', fact: 'JWST begins science operations, ushering a new era of atmospheric characterization. First exoplanet atmosphere scans detect CO₂ on WASP-39b. The telescope is studying TRAPPIST-1 planets for signs of atmospheres.', tags: ['JWST', 'Atmosphere Science'], col: 'var(--c2)' },
+      { yr: '2023', n: 'K2-18b: Carbon Chemistry', fact: 'JWST detects methane and carbon dioxide in the atmosphere of K2-18b — a sub-Neptune 124 light-years away. Tentative detection of dimethyl sulfide, a potential biosignature, sparks excitement in the astrobiology community.', tags: ['JWST', 'Biosignature?', 'K2-18b'], col: 'var(--c3)' },
+      { yr: '2024', n: '5,000+ Worlds Confirmed', fact: 'The NASA Exoplanet Archive surpasses 5,600 confirmed exoplanets. Statistical models suggest every star in the Milky Way hosts at least one planet on average — meaning hundreds of billions of worlds in our galaxy alone.', tags: ['Milestone', '5600+ Planets'], col: 'var(--c6)' }
+    ];
+    function renderTL() {
+      const m = document.getElementById('tl-mount'); m.innerHTML = '';
+      TL_DATA.forEach((e, i) => {
+        const tags = e.tags.map(t => `<span class="tl-tag" style="background:rgba(0,207,255,.08);border:1px solid rgba(0,207,255,.2);color:var(--txt2)">${t}</span>`).join('');
+        const d = document.createElement('div'); d.className = 'tl-item';
+        d.style.transitionDelay = i * .05 + 's';
+        d.innerHTML = `<div class="tl-dot" style="border-color:${e.col || 'var(--c1)'}"></div><div class="tl-card"><div class="tl-year" style="color:${e.col || 'var(--c1)'}">${e.yr}</div><div class="tl-name">${e.n}</div><div class="tl-fact">${e.fact}</div><div class="tl-tags">${tags}</div></div>`;
+        m.appendChild(d);
+        setTimeout(() => d.classList.add('vis'), i * 80 + 100);
+      });
+    }
+
+    // =================== QUIZ ===================
+    const QUESTIONS = [
+      { q: 'What is the name of the first exoplanet discovered around a Sun-like star?', opts: ['Kepler-22b', '51 Pegasi b', 'HD 209458b', 'Proxima Centauri b'], ans: 1, exp: '51 Pegasi b was discovered in 1995 by Mayor and Queloz using the radial velocity method. It was a hot Jupiter completing an orbit every 4.2 days, earning its discoverers the 2019 Nobel Prize.' },
+      { q: 'Which mission discovered more than 2,600 confirmed exoplanets using the transit method?', opts: ['Hubble Space Telescope', 'TESS', 'Kepler Space Telescope', 'Spitzer'], ans: 2, exp: 'The Kepler Space Telescope (2009–2018) stared at 150,000 stars and discovered over 2,600 confirmed planets, revolutionizing our understanding of planetary systems.' },
+      { q: 'What is the "habitable zone" also commonly called?', opts: ['The Frost Line', 'The Goldilocks Zone', 'The Roche Limit', 'The Hill Sphere'], ans: 1, exp: 'The Goldilocks Zone (habitable zone) is the range where temperatures are "just right" for liquid water — not too hot, not too cold.' },
+      { q: 'How many Earth-sized planets orbit TRAPPIST-1?', opts: ['3', '5', '7', '4'], ans: 2, exp: 'TRAPPIST-1 hosts 7 Earth-sized planets, with 3 of them (e, f, g) located in the habitable zone. It was announced in 2017 and remains the most remarkable multi-planet system found.' },
+      { q: 'What is the nearest confirmed exoplanet to Earth?', opts: ['Teegarden\'s b', 'TRAPPIST-1e', 'Proxima Centauri b', 'Barnard\'s Star b'], ans: 2, exp: 'Proxima Centauri b orbits our nearest stellar neighbor at just 4.2 light-years. It\'s Earth-mass and in the habitable zone, though it faces stellar flare challenges.' },
+      { q: 'Which method detects exoplanets by measuring a tiny dip in a star\'s brightness?', opts: ['Radial Velocity', 'Microlensing', 'Direct Imaging', 'Transit Method'], ans: 3, exp: 'The transit method detects brightness dips when a planet passes in front of its star. The depth of the dip tells us the planet\'s size relative to the star.' },
+      { q: 'What atmospheric molecule detected on K2-18b in 2023 caused excitement about potential biosignatures?', opts: ['Carbon Dioxide', 'Water Vapor', 'Dimethyl Sulfide', 'Methane'], ans: 2, exp: 'JWST detected a tentative signal of dimethyl sulfide (DMS) on K2-18b — a molecule produced almost exclusively by marine life on Earth. While uncertain, it was a landmark finding.' },
+      { q: 'What type of star does TRAPPIST-1 system orbit?', opts: ['G-type (Sun-like)', 'F-type (Yellow-white)', 'M-type (Red Dwarf)', 'K-type (Orange Dwarf)'], ans: 2, exp: 'TRAPPIST-1 is an ultra-cool M-type red dwarf star — much cooler, smaller, and dimmer than our Sun, which is why the habitable zone is so close-in.' },
+      { q: 'Which planet is often called "Earth\'s cousin" due to its similar orbital parameters?', opts: ['Kepler-186f', 'Kepler-62f', 'Kepler-452b', 'TOI-700d'], ans: 2, exp: 'Kepler-452b is dubbed "Earth\'s cousin" — it orbits a G-type star (like our Sun) with a 385-day year in the habitable zone. Its host star is 1.5 billion years older than our Sun.' },
+      { q: 'What is the "radial velocity" method also known as?', opts: ['The Wobble Method', 'The Shadow Method', 'The Lens Method', 'The Pulse Method'], ans: 0, exp: 'The radial velocity (Doppler/wobble) method detects the gravitational tug a planet exerts on its star, causing the star to "wobble" — measurable through shifts in its spectral lines.' },
+      { q: 'Which telescope launched in 2021 is now characterizing exoplanet atmospheres?', opts: ['Spitzer Space Telescope', 'Hubble Space Telescope', 'James Webb Space Telescope', 'Nancy Grace Roman Telescope'], ans: 2, exp: 'The James Webb Space Telescope (JWST), launched December 2021, uses infrared spectroscopy to analyze exoplanet atmospheres during transits with unprecedented sensitivity.' },
+      { q: 'What is the estimated number of confirmed exoplanets as of 2024?', opts: ['About 500', 'About 1,000', 'About 5,600', 'About 15,000'], ans: 2, exp: 'The NASA Exoplanet Archive lists over 5,600 confirmed exoplanets as of 2024, with thousands more candidates awaiting confirmation.' },
+      { q: '55 Cancri e has a surface temperature of about 2,400K. What does this suggest?', opts: ['It could have liquid water', 'Its surface is likely molten rock (lava)', 'It has a thick ice shell', 'It is in the habitable zone'], ans: 1, exp: 'At 2,400K, 55 Cancri e\'s surface is far above rock\'s melting point (~1,500K). It\'s believed to be a "lava world" with oceans of magma and possibly a rocky surface being continuously vaporized.' },
+      { q: 'A "biosignature" in the context of exoplanets refers to:', opts: ['A radio signal from aliens', 'A chemical or physical indicator that could suggest life', 'A crater pattern from meteor impacts', 'The specific orbital resonance of a planet'], ans: 1, exp: 'Biosignatures are observable features that could be produced by — though not exclusively by — living organisms. Key examples include O₂+CH₄ coexistence, dimethyl sulfide, and the vegetation red edge.' },
+      { q: 'Which detection method has confirmed the most exoplanets?', opts: ['Direct Imaging', 'Microlensing', 'Radial Velocity', 'Transit Photometry'], ans: 3, exp: 'Transit photometry (the transit method) has confirmed by far the most exoplanets — mostly thanks to the Kepler mission. It works by detecting tiny brightness dips when planets cross their star\'s disk.' }
+    ];
+    let qIdx = 0, score = 0, answered = [];
+    function startQuiz() {
+      qIdx = 0; score = 0; answered = [];
+      document.getElementById('quiz-body').style.display = 'block';
+      document.getElementById('quiz-result').style.display = 'none';
+      document.getElementById('qscore').textContent = 'SCORE: 0 / 0';
+      showQ();
+    }
+    function showQ() {
+      const q = QUESTIONS[qIdx];
+      document.getElementById('qprog').style.width = ((qIdx) / QUESTIONS.length * 100) + '%';
+      document.getElementById('qq').textContent = `Q${qIdx + 1}. ${q.q}`;
+      document.getElementById('qexp').style.display = 'none';
+      document.getElementById('qnext').style.display = 'none';
+      const opts = document.getElementById('qopts'); opts.innerHTML = '';
+      const letters = 'ABCD';
+      q.opts.forEach((o, i) => {
+        const b = document.createElement('button'); b.className = 'quiz-opt click';
+        b.innerHTML = `<span class="opt-letter">${letters[i]}</span>${o}`;
+        b.onclick = () => answerQ(i, b, q); opts.appendChild(b);
+      });
+    }
+    function answerQ(i, btn, q) {
+      document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+      const correct = i === q.ans;
+      if (correct) { score++; btn.classList.add('correct'); }
+      else { btn.classList.add('wrong'); document.querySelectorAll('.quiz-opt')[q.ans].classList.add('correct'); }
+      answered.push(correct);
+      document.getElementById('qscore').textContent = `SCORE: ${score} / ${answered.length}`;
+      document.getElementById('qexp').textContent = q.exp; document.getElementById('qexp').style.display = 'block';
+      document.getElementById('qnext').style.display = 'inline-flex';
+    }
+    function nextQ() {
+      qIdx++;
+      if (qIdx >= QUESTIONS.length) {
+        document.getElementById('quiz-body').style.display = 'none';
+        document.getElementById('quiz-result').style.display = 'block';
+        document.getElementById('qr-num').textContent = score + '/' + QUESTIONS.length;
+        const pct = Math.round(score / QUESTIONS.length * 100);
+        const msgs = ['Keep exploring — the cosmos has much to teach!', 'Good effort — you\'re on your way to becoming an exoplanet scientist!', 'Impressive! You have solid knowledge of exoplanet science!', 'Outstanding! You could work at NASA\'s Exoplanet Science Institute!'];
+        document.getElementById('qr-sub').textContent = msgs[Math.floor(pct / 25)] || msgs[3];
+        document.getElementById('qr-num').style.color = pct >= 70 ? 'var(--c3)' : pct >= 40 ? 'var(--c6)' : 'var(--c5)';
+      } else showQ();
+    }
+
+    // =================== STAR SYSTEM ===================
+    const SYSTEMS = {
+      trappist: {
+        name: 'TRAPPIST-1', starCol: '#ff9944', starR: 14, planets: [
+          { n: 'b', col: '#c0a080', r: 5, orbit: 50, speed: 14.97, hab: 40 }, { n: 'c', col: '#d09060', r: 5, orbit: 68, speed: 8.29, hab: 45 },
+          { n: 'd', col: '#78c478', r: 4.5, orbit: 86, speed: 5.65, hab: 78 }, { n: 'e', col: '#5a9a7a', r: 5, orbit: 106, speed: 4.05, hab: 85 },
+          { n: 'f', col: '#6090b0', r: 5.5, orbit: 130, speed: 3.0, hab: 65 }, { n: 'g', col: '#8080c0', r: 5.5, orbit: 158, speed: 2.25, hab: 50 }, { n: 'h', col: '#6070a0', r: 4, orbit: 188, speed: 1.5, hab: 20 }
+        ]
+      },
+      kepler: {
+        name: 'Kepler-62', starCol: '#ffdd88', starR: 18, planets: [
+          { n: 'b', col: '#c08040', r: 7, orbit: 55, speed: 12, hab: 5 }, { n: 'c', col: '#b06030', r: 5, orbit: 80, speed: 7, hab: 8 },
+          { n: 'd', col: '#a09070', r: 6, orbit: 110, speed: 4.5, hab: 22 }, { n: 'e', col: '#5a8a9a', r: 7, orbit: 148, speed: 3.0, hab: 62 },
+          { n: 'f', col: '#4a7a8a', r: 7.5, orbit: 190, speed: 2.0, hab: 64 }
+        ]
+      },
+      solar: {
+        name: 'Our Solar System', starCol: '#ffe060', starR: 22, planets: [
+          { n: 'Mercury', col: '#a09080', r: 3, orbit: 45, speed: 20, hab: 0 }, { n: 'Venus', col: '#dbb060', r: 5.5, orbit: 65, speed: 12, hab: 3 },
+          { n: 'Earth', col: '#4a8a6a', r: 6, orbit: 90, speed: 8, hab: 100 }, { n: 'Mars', col: '#c06040', r: 4.5, orbit: 118, speed: 5.5, hab: 12 },
+          { n: 'Jupiter', col: '#c0a070', r: 14, orbit: 165, speed: 1.8, hab: 0 }, { n: 'Saturn', col: '#d0b080', r: 12, orbit: 215, speed: 1.1, hab: 0 },
+          { n: 'Uranus', col: '#80c0d0', r: 9, orbit: 260, speed: 0.7, hab: 0 }, { n: 'Neptune', col: '#4060c0', r: 8.5, orbit: 300, speed: 0.45, hab: 0 }
+        ]
+      },
+      custom: {
+        name: 'Custom System', starCol: '#ff8844', starR: 16, planets: [
+          { n: 'Alpha', col: '#ff6040', r: 5, orbit: 55, speed: 10, hab: 2 }, { n: 'Beta', col: '#60a060', r: 6.5, orbit: 90, speed: 6, hab: 72 },
+          { n: 'Gamma', col: '#4080b0', r: 7, orbit: 130, speed: 3.5, hab: 45 }, { n: 'Delta', col: '#8060a0', r: 9, orbit: 175, speed: 1.8, hab: 10 }
+        ]
+      }
+    };
+    let sysAngle = 0, curSys = SYSTEMS.trappist;
+    function loadSystem() {
+      if (ssRAF) { cancelAnimationFrame(ssRAF); ssRAF = null; }
+      const key = document.getElementById('sys-sel').value;
+      curSys = SYSTEMS[key];
+      // Legend
+      const leg = document.getElementById('ss-legend'); leg.innerHTML = '';
+      curSys.planets.forEach(p => {
+        const d = document.createElement('div'); d.className = 'ss-leg';
+        d.innerHTML = `<div class="ss-dot" style="background:${p.col}"></div>${curSys.name === 'TRAPPIST-1' ? 'TRAPPIST-1 ' : curSys.name === 'Our Solar System' ? '' : curSys.name + ' '}${p.n}`;
+        leg.appendChild(d);
+      });
+      // Info
+      const inf = document.getElementById('ss-info'); inf.innerHTML = '';
+      [['Planets', curSys.planets.length], ['Star Type', curSys.starCol === "#ffe060" ? 'G-type (Solar)' : curSys.starCol == '#ff9944' ? 'M-type (Red Dwarf)' : 'G-type'], ['Hab Candidates', curSys.planets.filter(p => p.hab >= 60).length], ['Best Hab Score', Math.max(...curSys.planets.map(p => p.hab)) + '%']].forEach(([l, v]) => {
+        const d = document.createElement('div'); d.className = 'ss-stat'; d.innerHTML = `<div class="ss-stat-l">${l}</div><div class="ss-stat-v">${v}</div>`; inf.appendChild(d);
+      });
+      const cv = document.getElementById('ss-cv');
+      function resize() { cv.width = cv.parentElement.clientWidth; cv.height = Math.min(cv.width * .6, 480); }
+      resize(); window.onresize = resize;
+      drawSystem();
+    }
+    function drawSystem() {
+      const cv = document.getElementById('ss-cv'); if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+      ctx.fillStyle = '#000308'; ctx.fillRect(0, 0, W, H);
+      // background stars
+      for (let i = 0; i < 80; i++) { const x = Math.sin(i * 1234.5) * W, y = Math.cos(i * 876.3) * H, r = Math.random() * .8 + .2; ctx.beginPath(); ctx.arc((x + W * 1.5) % (W), (y + H * 1.5) % (H), r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(200,220,255,.3)'; ctx.fill(); }
+      // orbits
+      curSys.planets.forEach(p => {
+        ctx.beginPath(); ctx.arc(cx, cy, p.orbit, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0,207,255,.08)'; ctx.lineWidth = 1; ctx.setLineDash([3, 8]); ctx.stroke(); ctx.setLineDash([]);
+      });
+      // star glow
+      const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, curSys.starR * 4);
+      sg.addColorStop(0, curSys.starCol + 'ff'); sg.addColorStop(.3, curSys.starCol + '88'); sg.addColorStop(.7, curSys.starCol + '22'); sg.addColorStop(1, 'transparent');
+      ctx.beginPath(); ctx.arc(cx, cy, curSys.starR * 4, 0, Math.PI * 2); ctx.fillStyle = sg; ctx.fill();
+      // star core
+      const sc = ctx.createRadialGradient(cx - curSys.starR * .3, cy - curSys.starR * .3, 0, cx, cy, curSys.starR);
+      sc.addColorStop(0, '#fff'); sc.addColorStop(.4, curSys.starCol); sc.addColorStop(1, curSys.starCol + 'aa');
+      ctx.beginPath(); ctx.arc(cx, cy, curSys.starR, 0, Math.PI * 2); ctx.fillStyle = sc; ctx.fill();
+      // planets
+      curSys.planets.forEach(p => {
+        const a = sysAngle * p.speed * .008;
+        const px = cx + Math.cos(a) * p.orbit, py = cy + Math.sin(a) * p.orbit;
+        // planet glow
+        const pg = ctx.createRadialGradient(px, py, 0, px, py, p.r * 3); pg.addColorStop(0, p.col + '66'); pg.addColorStop(1, 'transparent');
+        ctx.beginPath(); ctx.arc(px, py, p.r * 3, 0, Math.PI * 2); ctx.fillStyle = pg; ctx.fill();
+        // planet body
+        const pb = ctx.createRadialGradient(px - p.r * .3, py - p.r * .3, 0, px, py, p.r);
+        pb.addColorStop(0, p.col + 'ff'); pb.addColorStop(.6, p.col + 'cc'); pb.addColorStop(1, p.col + '66');
+        ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fillStyle = pb; ctx.fill();
+        // ring for gas giants
+        if (p.r >= 12) { ctx.beginPath(); ctx.ellipse(px, py, p.r * 2.2, p.r * .5, 0, 0, Math.PI * 2); ctx.strokeStyle = p.col + '66'; ctx.lineWidth = 2; ctx.stroke(); }
+        // hab indicator
+        if (p.hab >= 60) { ctx.beginPath(); ctx.arc(px, py, p.r + 3, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(0,255,157,.4)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+        // label
+        if (showLabels) { ctx.fillStyle = 'rgba(200,230,255,.6)'; ctx.font = '10px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; ctx.fillText(p.n, px, py - p.r - 6); }
+      });
+      // star label
+      if (showLabels) { ctx.fillStyle = 'rgba(255,220,100,.6)'; ctx.font = 'bold 11px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; ctx.fillText(curSys.name, cx, cy + curSys.starR + 16); }
+      sysAngle += simSpeed;
+      ssRAF = requestAnimationFrame(drawSystem);
+    }
+
+    // =================== AI INSIGHTS ===================
+    function renderClus() {
+      const cv = document.getElementById('clus-cv'); if (!cv) return;
+      cv.width = cv.parentElement.clientWidth; const W = cv.width, H = 260; cv.height = H;
+      const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(0,5,15,.7)'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(0,207,255,.05)'; ctx.lineWidth = .5;
+      for (let x = 0; x < W; x += W / 8) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      const cl = [
+        { c: '#4fa3ff', cx: W * .72, cy: 55, pts: [[W * .68, 50], [W * .76, 44], [W * .72, 78], [W * .79, 68], [W * .64, 62]] },
+        { c: '#00ff9d', cx: W * .2, cy: 185, pts: [[W * .18, 178], [W * .23, 190], [W * .19, 164], [W * .24, 173], [W * .16, 193]] },
+        { c: '#a259ff', cx: W * .42, cy: 142, pts: [[W * .39, 136], [W * .45, 148], [W * .41, 124], [W * .39, 156], [W * .44, 130]] },
+        { c: '#ff6b35', cx: W * .82, cy: 170, pts: [[W * .79, 162], [W * .85, 176], [W * .81, 190], [W * .84, 156], [W * .87, 183]] },
+        { c: '#ff2d6b', cx: W * .57, cy: 210, pts: [[W * .55, 204], [W * .59, 216], [W * .57, 194], [W * .55, 220], [W * .59, 200]] }
+      ];
+      cl.forEach(k => {
+        const rg = ctx.createRadialGradient(k.cx, k.cy, 0, k.cx, k.cy, 52); rg.addColorStop(0, k.c + '26'); rg.addColorStop(1, 'transparent');
+        ctx.beginPath(); ctx.arc(k.cx, k.cy, 52, 0, Math.PI * 2); ctx.fillStyle = rg; ctx.fill();
+        k.pts.forEach(([x, y]) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(k.cx, k.cy); ctx.strokeStyle = k.c + '22'; ctx.lineWidth = .5; ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fillStyle = k.c + 'cc'; ctx.fill(); ctx.strokeStyle = k.c; ctx.lineWidth = .8; ctx.stroke(); });
+        ctx.beginPath(); ctx.arc(k.cx, k.cy, 9, 0, Math.PI * 2); ctx.fillStyle = k.c; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      });
+      ctx.fillStyle = 'rgba(100,140,180,.5)'; ctx.font = '9px "Share Tech Mono",monospace';
+      ctx.textAlign = 'right'; ctx.fillText('RADIUS →', W - 4, H - 4);
+      ctx.save(); ctx.translate(10, 50); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'right'; ctx.fillText('MASS →', 0, 0); ctx.restore();
+    }
+    function renderAno() {
+      const a = [{ n: '55 Cancri e', w: 'Surface temp 2400K — likely lava ocean world', s: 98.2 }, { n: 'WASP-12b', w: 'Inflated radius, Roche lobe overflow — tidal disruption', s: 97.5 }, { n: 'HAT-P-32b', w: 'Extreme radius inflation — 18.5 R⊕', s: 94.1 }, { n: 'Kepler-22b', w: 'Highly eccentric orbit (0.72) in habitable zone', s: 91.3 }, { n: 'GJ 1214b', w: 'Anomalous bulk density — possible water-world', s: 87.9 }];
+      document.getElementById('ano-mount').innerHTML = a.map(x => `<div class="ano-item"><div style="font-size:18px;flex-shrink:0">⚠</div><div style="flex:1"><div class="ano-n">${x.n}</div><div class="ano-w">${x.w}</div></div><div class="ano-sc">${x.s}</div></div>`).join('');
+    }
+    function buildSim() {
+      const sel = document.getElementById('simref'); const refIdx = +sel.value;
+      const refs = [{ n: 'Earth', mass: 1, rad: 1, temp: 288, hab: 100 }, ...PL];
+      const ref = refs[refIdx + 1] || refs[0];
+      const pool = refIdx < 0 ? PL : PL.filter(p => p.id !== PL[refIdx]?.id);
+      const sc = pool.map(p => { const dm = 1 - Math.abs(p.mass - ref.mass) / (ref.mass + p.mass + .01), dr = 1 - Math.abs(p.rad - ref.rad) / (ref.rad + p.rad + .01), dt = 1 - Math.abs(p.temp - ref.temp) / (ref.temp + p.temp + .01), dh = 1 - Math.abs(p.hab - (ref.hab || 50)) / 100; return { ...p, sim: Math.round((dm * .3 + dr * .25 + dt * .3 + dh * .15) * 100) }; }).sort((a, b) => b.sim - a.sim).slice(0, 5);
+      document.getElementById('sim-mount').innerHTML = sc.map(p => `<div class="sim-item click" onclick="openDetail(PL.find(x=>x.id===${p.id}))"><div class="sim-pl" style="${pStyle(p)}"></div><div style="flex:1"><div class="sim-n">${p.n}</div><div class="sim-t">${p.type} · ${p.ly} ly</div></div><div class="sim-sc">${p.sim}%</div></div>`).join('');
+    }
+    function renderDist() {
+      const cv = document.getElementById('dist-cv'); if (!cv) return;
+      cv.width = cv.parentElement.clientWidth; const W = cv.width, H = 200; cv.height = H;
+      const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, W, H);
+      const data = [{ l: 'Gas Giants', p: 30.3, c: '#4fa3ff', n: 1712 }, { l: 'Neptune-like', p: 29.6, c: '#a259ff', n: 1672 }, { l: 'Super-Earths', p: 30.7, c: '#00cfff', n: 1734 }, { l: 'Earth-like', p: 4.3, c: '#00ff9d', n: 243 }, { l: 'Rocky', p: 5.1, c: '#ff6b35', n: 288 }];
+      const sx = 140, tw = W - sx - 90, bh = 26, gap = 16, top = (H - data.length * (bh + gap)) / 2;
+      data.forEach((d, i) => {
+        const y = top + i * (bh + gap), bw = d.p / 35 * tw;
+        ctx.fillStyle = 'rgba(255,255,255,.025)'; rrect(ctx, sx, y, tw, bh, 3); ctx.fill();
+        const g = ctx.createLinearGradient(sx, 0, sx + bw, 0); g.addColorStop(0, d.c + 'cc'); g.addColorStop(1, d.c + '40'); rrect(ctx, sx, y, bw, bh, 3); ctx.fillStyle = g; ctx.fill();
+        ctx.fillStyle = 'rgba(100,140,180,.8)'; ctx.font = '9px "Share Tech Mono",monospace'; ctx.textAlign = 'right'; ctx.fillText(d.l, sx - 8, y + bh / 2 + 3.5);
+        ctx.fillStyle = d.c; ctx.font = 'bold 9px "Share Tech Mono",monospace'; ctx.textAlign = 'left'; ctx.fillText(`${d.p}% (${d.n.toLocaleString()})`, sx + bw + 8, y + bh / 2 + 3.5);
+      }); ctx.textAlign = 'left';
+    }
+
+    // =================== INIT ===================
+    // Init sliders
+    ['sm', 'sr', 'st', 'sp', 'sa', 'se'].forEach(id => { const el = document.getElementById(id); if (el) { const mn = +el.min, mx = +el.max, v = +el.value; el.style.setProperty('--pct', ((v - mn) / (mx - mn) * 100) + '%'); } });
+    // Populate sim ref dropdown
+    const sr = document.getElementById('simref'); PL.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.n; sr.appendChild(o); }); sr.value = -1;
+    // Populate compare dropdowns
+    ['cpa', 'cpb'].forEach((id, i) => { const sel = document.getElementById(id); if (sel) { PL.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.n; sel.appendChild(o); }); sel.value = i; } });
+    renderDash(); rp();
+  </script>
+</body>
+
+</html>
